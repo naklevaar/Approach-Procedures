@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e235a2ff50b01c40845edbf94908872, type: 3}
+  m_Name: Slide_005
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialFramework.Data.SlideDefinition
+  slideId: Slide_005
+  previousSlide: {fileID: 11400000, guid: feb1c0099e0a02443b655457ee552695, type: 2}
+  nextSlide: {fileID: 11400000, guid: 640a299a41cb6a1468f420efc3776b42, type: 2}
+  panelsToEnable:
+  - Low Poly Filler Flight
+  - Arrow_head_OCA
+  - Arrow_head_OCH
+  - Shaft_oca
+  - Shaft_och
+  - Mountain_1 (5)_slide5
+  - Slide05
+  - Line_MSL
+  - Line_TE
+  - White_lines
+  panelsToDisable:
+  - point 2_1
+  - point 1
+  - Mountain_1 (2)
+  - Mountain_1 (8)
+  - Low Poly Filler Flight_2
+  - Slide04_panel
+  - pri_sec
+  - Terrain(slide05)
+  defaultInstruction: 
+  nextButtonRule: 0
+  baselineStateOverrides:
+  - targetObjectId: 
+    active: 0
+    localPosition: {x: 0, y: 0, z: 0}
+    localEulerAngles: {x: 0, y: 0, z: 0}
+    localScale: {x: 0, y: 0, z: 0}
+    isRectTransform: 0
+    anchoredPosition: {x: 0, y: 0}
+  actions:
+  - rid: 6995616507567276122
+  - rid: 6995616507567276185
+  - rid: 6995616532034486363
+  - rid: 6995616532034486399
+  references:
+    version: 2
+    RefIds:
+    - rid: 6995616507567276122
+      type: {class: CameraAction, ns: TutorialFramework.Actions, asm: Assembly-CSharp}
+      data:
+        waitForCompletion: 1
+        trackingMode: 1
+        targetObjectId: 
+        targetCenterOffset: {x: 0, y: 0.25, z: 0}
+        autoCalculateOffset: 1
+        customFollowOffset: {x: 0, y: 0, z: 0}
+        trackingSmoothSpeed: 5
+        fieldOfView: 60.000004
+        freezeYRotation: 1
+        freezeXRotation: 0
+        freezeZRotation: 0
+        freezeYPosition: 0
+        cameraAnchorId: 
+        targetPosition: {x: 1525, y: 365, z: -2078}
+        targetRotation: {x: 10.000004, y: 267.45096, z: 359.43698}
+        duration: 1.2
+        easeType: 10
+        enableFreeLook: 0
+        objectsToEnable: []
+        objectsToDisable: []
+        objectsToEnableOnComplete: []
+        objectsToDisableOnComplete: []
+        freeLookSensitivity: 0.15
+        freeLookSmoothSpeed: 8
+        freeLookMinX: -60
+        freeLookMaxX: 60
+        freeLookMinY: -90
+        freeLookMaxY: 90
+    - rid: 6995616507567276185
+      type: {class: WaitAction, ns: TutorialFramework.Actions, asm: Assembly-CSharp}
+      data:
+        waitForCompletion: 1
+        durationSeconds: 2
+    - rid: 6995616532034486363
+      type: {class: TwoStageArrowAction, ns: TutorialFramework.Actions, asm: Assembly-CSharp}
+      data:
+        waitForCompletion: 1
+        arrowhead1Id: Arrow_head_OCA
+        startPosition1Id: Anchor_OCA
+        topAnchor1Id: Anchor_OCA
+        shaft1Id: Shaft_oca
+        horizontalMarker1Id: Arrow_OCA_head
+        verticalMarker1Id: MarkOCA_y
+        arrowhead2Id: Arrow_head_OCH
+        startPosition2Id: Anchor_OCH
+        topAnchor2Id: Anchor_OCH
+        shaft2Id: Shaft_och
+        horizontalMarker2Id: Arrow_OCH_head
+        verticalMarker2Id: MarkOCH_y
+        ocaButtonId: OCA_button
+        ochButtonId: OCH_button
+        correctImageId: Correct
+        wrongImageId: Wrong
+        horizontalAxis: {x: 0, y: 0, z: 1}
+        verticalAxis: {x: 0, y: 1, z: 0}
+        horizontalSnapRadius: 2
+        verticalSnapRadius: 2
+        bounceBackOnMiss: 1
+        instructionText: 'Drag each arrowhead: first horizontally to its column,
+          then vertically to its datum.'
+        objectsToEnableOnSuccess: []
+        objectsToDisableOnSuccess:
+        - Slide05
+        - Arrow_head_OCA
+        - Arrow_head_OCH
+        - Shaft_oca
+        - Shaft_och
+        - Line_MSL
+        - Line_TE
+        - White_lines
+        feedbackDisplayDuration: 2.5
+    - rid: 6995616532034486399
+      type: {class: AnimationAction, ns: TutorialFramework.Actions, asm: Assembly-CSharp}
+      data:
+        waitForCompletion: 1
+        targetObjectId: Low Poly Filler Flight
+        mode: 1
+        stateOrTriggerName: New_plane_animation
+        layer: 0

@@ -1,0 +1,60 @@
+Slide 14: The Missed Approach unfold in across three phases:
+1.  Initial : MAPt to Start of Climb . Arrest descent and establish climb. No turns > 15°.
+2.  Intermediate: Start of climb to the first point with 50 m (164 ft) MOC. Nominal 2.5% climb gradient. MOC 30 m (98 ft) in primary area. Max 15° track change.
+3.  Final : from the 50 m MOC point to holding/en-route. MOC 50 m (164 ft). Turns > 15° finally permitted.
+
+Slide 13: Arriving over a single facility without an omnidirectional/DME arc IAF, you fly a Track Reversal at 25° bank (Rate 1 = 3°/sec). 
+
+
+1.  45°/180° Procedure Turn: turn 45° off the outbound track for 1 min or 1 min 15 sec then turn 180° the opposite way to intercept inbound.
+2.  80°/260° Procedure Turn: turn 80° off outbound, after establishing the required heading then immediately reverse 260° onto inbound
+3.  Base Turn / Teardrop: diverging outbound track, then turn inbound.
+4.  Racetrack: holding-shaped oval with a 1–3 min outbound leg.
+
+
+Slide 12 : • Precision DA/H: referenced to runway threshold elevation.
+• Non-precision MDH: max(OCH, system minimum). Referenced to aerodrome elevation, unless the threshold is more than 2 m (7 ft) below it.
+• Optimum descent gradient: 5.2% (3° = 318 ft/NM). ROD (ft/min) ≈ GS × 5.2.
+
+
+Slide 11: The 5 Segments of an Instrument Approach
+Initial Approach (IAF → IF): Leaves the en-route/arrival structure, aligns the aircraft toward the runway axis (via straight tracks, DME arcs, or procedure turns), and begins initial descent.
+Intermediate Approach (IF → FAF/FAP): Slows the aircraft, configures flaps and landing gear, and stabilizes on the final approach track before glidepath intercept.
+Final Approach (FAF/FAP → MAPt/Runway): Executes a stabilized descent aligned with the runway down to the DA/DH (precision/APV) or MDA/MDH (non-precision) to transition visually for landing.
+Missed Approach (MAPt or DA/DH → Holding Fix): Initiates an immediate climb along a protected track away from obstacles if visual references are not acquired or a safe landing cannot be made.
+
+
+Slide 10: A STAR is a published IFR arrival route linking a significant point on an en-route ATS airway to the Initial Approach Fix (IAF). It streamlines traffic flow, reduces ATC radio congestion, and carries pre-published altitude and speed restrictions. Our holographic overlay runs from LOREL (FL180) through step-down speed and altitude gates to IAF DELTA (4,000 ft).
+
+Slide 09: Every approach segment forms a protective trough. The central Primary Area, 50% of total width, gives full 100% MOC across its width. The two outer Secondary Areas, 25% each side, taper MOC linearly from 100% at the primary boundary to zero at the outer edge.
+
+Slide 08: An IFR flight must complete the full published approach unless ATC clears a Visual Approach (RVR ≥ 800 m) or provides radar vectors. Look at the 1,000 feet Approach Ban Gate on glidepath. If reported RVR-visibility is below minima while you are still above 1,000 feet AGL, you may not pass the gate. If you have already passed below 1,000 feet AGL when the weather drops, you may continue to DA/H or MDA/H to check for visual reference
+
+Slide 07: Surface wind is 070 at 22 knots: a hefty tailwind on Runway 25R.
+ 
+The pilot flies  the VOR down to Circling MDA/H in VMC . Once visual, maneuver within the Circling Protection Area, holding MDA/H and keeping the threshold in sight until aligned for final on Runway 07L.
+
+
+Slide 06: Precision approaches are categorized by Decision Height (DH) and Runway Visual Range (RVR).
+• CAT I: DH ≥ 200 ft (60 m), RVR ≥ 550 m (or visibility ≥ 800 m). Approach lights and threshold are clearly visible.
+• CAT II: 100 ft ≤ DH < 200 ft, RVR ≥ 300 m. You see only a short segment of ≥3 consecutive lights plus a lateral crossbar.
+• CAT IIIA: DH < 100 ft, RVR ≥ 200 m.
+• CAT IIIB: DH < 50 ft (or no DH), 75 m ≤ RVR < 200 m.
+• CAT IIIC: no DH (0 ft), no RVR limit (0 m).
+"By CAT IIIB and IIIC, you rely on fail-operational autoland right onto the Runway.
+
+
+Slide 05:  A Precision Approach gives both lateral and vertical guidance. The VHF Localizer guides laterally within ±2.5° full-scale; the UHF Glideslope guides vertically on a 3° nominal slope, ±0.7° full-scale. 
+the red Glideslope flag drops and the approach immediately downgrades to a Non-Precision, Localizer-Only (2D) approach, flown to the higher published LOC-only MDA/H (system minimum ≥ 250 ft).
+
+
+Slide 04: Before joining the approach, how low can you descend? Minimum Sector Altitude (MSA) covers a 25 NM radius around a navaid or aerodrome reference point, plus a 5 NM buffer, divided into quadrants/sectors. Each quadrant shows its highest peak; at or above MSA you get at least 1,000 ft (300 m) Minimum Obstacle Clearance (MOC) over every obstacle, or 2,000 ft (600 m) in mountainous terrain. On RNAV approaches, Terminal Arrival Altitudes (TAA) replace MSA around the Basic-T IAF/IF waypoints.
+
+
+Slide 03 : All types of Aircrafts fly the same chart, yet turn radius varies with TAS², so ICAO groups aircraft into Categories A to E by Indicated Airspeed at the threshold (Vat): Vat = 1.3 × VS0 (or 1.23 × VSR0) at maximum certificated landing mass. Higher categories need wider obstacle protection areas in initial, final, circling and missed approach turns.
+
+
+Slide 02 : A Straight-In Approach aligns the final approach track with the extended runway centerline whenever feasible. For a Non-Precision Approach (NPA), the track must be within 30° of centerline; beyond that, fly a Circling Approach or accept ATC radar vectors. Note the two altitude gates: Precision approaches end at Decision Altitude (DA/DH), where a go-around may briefly dip below the line. Non-Precision approaches use Minimum Descent Altitude (MDA/MDH)
+
+
+Slide 01: Welcome to the flight deck. In clear VMC on a single runway, holding the centerline on a 3° sight picture is intuitive. Now add parallel runways, an unfamiliar international hub at dusk, and finally fog dropping visibility below 200 m. Your visual cues vanish, yet you must still guide the aircraft safely. That is why Instrument Approach Procedures exist: strict lateral and vertical guidance prevents terrain or runway confusion.

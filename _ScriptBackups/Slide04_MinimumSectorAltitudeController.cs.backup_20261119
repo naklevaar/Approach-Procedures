@@ -1,0 +1,1644 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ATPL.Core
+{
+    /// <summary>
+    /// Slide 04: Minimum Sector Altitudes (MSA - 25 NM Sectors & Radar Quadrants).
+    /// Implements ICAO PANS-OPS / FAA TERPS 25 NM sector wedges ("pieces of cake")
+    /// centered on VOR/DME (VHP1), with 1,000 FT obstacle clearance above controlling
+    /// peaks, dedicated scale-reduced aircraft flying along a highlighted racetrack line path,
+    /// animated radius drawing, and dynamic scene re-scaling (10:1) for WebGL compatibility.
+    /// </summary>
+    public class Slide04_MinimumSectorAltitudeController : MonoBehaviour
+    {
+        [Header("Slide 04 Status")]
+        [SerializeField] private bool isSlide04Active = false;
+        [SerializeField] private bool isOverviewMode = true;
+        [SerializeField] private int activeSectorIndex = 0; // 0=NE, 1=SE, 2=SW, 3=NW
+        public bool IsSlide04Active => isSlide04Active;
+        public bool IsOverviewMode => isOverviewMode;
+        public int ActiveSectorIndex => activeSectorIndex;
+
+        [Header("3D Assets Separation (Slide 04 Specific)")]
+        [Tooltip("Original shared 3D Assets (enabled for Slides 01-03, 05-16; disabled on Slide 04)")]
+        [SerializeField] private GameObject original3DAssets;
+        [Tooltip("Dedicated 3D Assets for Slide 04 only (enabled for Slide 04; disabled for other slides)")]
+        [SerializeField] private GameObject slide043DAssets;
+
+        [Header("Scene Re-Scaling for WebGL (10 -> 1 on Slide 04)")]
+        [SerializeField] private Transform assetsRoot;
+        [SerializeField] private Transform runwayRoot;
+        [SerializeField] private Transform vorStation;
+
+        [Tooltip("Scale applied to 3D Assets and Runway during Slide 04")]
+        [SerializeField] private Vector3 slide04DioramaScale = Vector3.one;
+        [Tooltip("Scale restored to 3D Assets and Runway when leaving Slide 04")]
+        [SerializeField] private Vector3 standardDioramaScale = new Vector3(10f, 10f, 10f);
+
+        [Tooltip("Slide 04 VOR Position (VHP1) - Exact placement from Unity Editor")]
+        [SerializeField] private Vector3 slide04VorPos = new Vector3(803f, 117f, -3256f);
+        [Tooltip("Slide 04 VOR Scale (VHP1) - Exact placement from Unity Editor")]
+        [SerializeField] private Vector3 slide04VorScale = new Vector3(250f, 250f, 250f);
+
+        private Vector3 prevAssetsScale = new Vector3(10f, 10f, 10f);
+        private Vector3 prevRunwayScale = new Vector3(10f, 10f, 10f);
+        private Vector3 prevVorPos = new Vector3(803f, 117f, -3256f);
+        private Vector3 prevVorScale = new Vector3(250f, 250f, 250f);
+
+        [Header("25 NM Sector Geometry (Inspector Adjustable)")]
+        [Tooltip("Radius of the 25 NM protected area in world units (4,630 units = 25 NM at 10:1 scale)")]
+        [Range(1000f, 10000f)]
+        [SerializeField] private float radiusWorldUnits = 4630f;
+        public float RadiusWorldUnits => radiusWorldUnits;
+
+        [Tooltip("Minimum Obstacle Clearance (MOC) in world units (representing 1,000 FT)")]
+        [Range(50f, 1000f)]
+        [SerializeField] private float mocWorldUnits = 300f;
+
+        [Header("Animation On Slide Entry")]
+        [Tooltip("If true, animates the 25 NM radius expanding outward on slide entry")]
+        [SerializeField] private bool animateOnEntry = true;
+        [Tooltip("Duration of the entry expand animation in seconds")]
+        [Range(0.5f, 4.0f)]
+        [SerializeField] private float animationDuration = 1.5f;
+
+        [Header("Sector Controlling Obstacle Buildings")]
+        [SerializeField] private GameObject buildingNE; // North_east_building (willis)
+        [SerializeField] private GameObject buildingSE; // South_east_building (Building_5)
+        [SerializeField] private GameObject buildingSW; // South_west_building (world_trade)
+        [SerializeField] private GameObject buildingNW; // North_west_building (petronas)
+
+        [Header("Manual Peak Height Overrides (0 = Auto Calculate from Mesh)")]
+        [SerializeField] private float manualPeakHeightNE = 0f;
+        [SerializeField] private float manualPeakHeightSE = 0f;
+        [SerializeField] private float manualPeakHeightSW = 0f;
+        [SerializeField] private float manualPeakHeightNW = 0f;
+
+        [Header("Sector Ceiling Height Offsets (User & Pilot Tuned)")]
+        [Tooltip("Height offset in world units applied to North-East sector cake plane (-267 Y)")]
+        [SerializeField] private float heightOffsetNE = -267f;
+        [Tooltip("Height offset in world units applied to South-East sector cake plane")]
+        [SerializeField] private float heightOffsetSE = 0f;
+        [Tooltip("Height offset in world units applied to South-West sector cake plane")]
+        [SerializeField] private float heightOffsetSW = 0f;
+        [Tooltip("Height offset in world units applied to North-West sector cake plane (+350 Y)")]
+        [SerializeField] private float heightOffsetNW = 350f;
+
+        [Header("Obstacle MOC Pillar Clearance Lines (Pilot Tuned Same Height)")]
+        [Tooltip("If true, all 4 Obstacle MOC pillar lines have the exact same height")]
+        [SerializeField] private bool uniformPillarHeight = true;
+        [Tooltip("Uniform height of Obstacle MOC pillar lines in world units (300 units = 1,000 FT MOC)")]
+        [Range(50f, 1500f)]
+        [SerializeField] private float pillarHeightWorldUnits = 300f;
+        [Tooltip("If true, the pillar extends upward from the obstacle peak (pure 1,000 FT MOC buffer). If false, it extends upward from ground elevation.")]
+        [SerializeField] private bool pillarFromPeakOnly = false;
+
+        [Header("Section 3D Text Objects (User Scene Objects)")]
+        [Tooltip("User's 3D text object for North-East Sector (Created in Scene)")]
+        [SerializeField] private GameObject section3DTextNE;
+        [Tooltip("User's 3D text object for South-East Sector (Created in Scene)")]
+        [SerializeField] private GameObject section3DTextSE;
+        [Tooltip("User's 3D text object for South-West Sector (Created in Scene)")]
+        [SerializeField] private GameObject section3DTextSW;
+        [Tooltip("User's 3D text object for North-West Sector (Created in Scene)")]
+        [SerializeField] private GameObject section3DTextNW;
+        [Tooltip("If true, all 4 3D text objects are enabled in 25 NM overview mode")]
+        [SerializeField] private bool showAll3DTextsInOverview = true;
+        [Tooltip("If true, inactive sector 3D texts are hidden when a specific sector is selected")]
+        [SerializeField] private bool hideInactiveSection3DTexts = true;
+
+        [Header("Visual Styling - Piece of Cake Wedges")]
+        [Range(2f, 40f)]
+        [SerializeField] private float activeBoundaryLineWidth = 18f;
+        [Range(1f, 20f)]
+        [SerializeField] private float inactiveBoundaryLineWidth = 6f;
+
+        [Header("Dedicated Slide 04 Aircraft (Inspector Controlled Live Sizing)")]
+        [SerializeField] private GameObject aircraftSlide04;
+        [Tooltip("Live uniform scale slider for the aircraft model in Inspector")]
+        [Range(50f, 3000f)]
+        [SerializeField] private float aircraftScaleMultiplier = 400f;
+        [SerializeField] private Vector3 aircraftScale = new Vector3(400f, 400f, 400f);
+        [SerializeField] private Vector3 aircraftEulerOffset = new Vector3(-90f, 0f, 0f);
+
+        [Header("Racetrack Visual Styling (Distinct from Plane Color)")]
+        [Tooltip("Line width of the active sector's highlighted racetrack flight path")]
+        [Range(2f, 50f)]
+        [SerializeField] private float racetrackLineWidth = 14f;
+        [Tooltip("Line width of the inactive sectors' racetrack flight path")]
+        [Range(1f, 30f)]
+        [SerializeField] private float inactiveRacetrackLineWidth = 5f;
+        [SerializeField] private bool showAllRacetrackPaths = true;
+        [Tooltip("Distinct color for the active racetrack flight path (pilot requested different from plane color)")]
+        [SerializeField] private Color activeRacetrackColor = new Color(1.0f, 0.95f, 0.20f, 1.0f); // Bright Neon Aviation Gold
+        [Tooltip("Distinct color for inactive racetrack flight paths")]
+        [SerializeField] private Color inactiveRacetrackColor = new Color(1.0f, 1.0f, 1.0f, 0.35f); // Soft White
+
+        [Header("Racetrack Holding Flight Dynamics")]
+        [Tooltip("Height of racetrack line and aircraft above the sector cake plane in world units (180 units ≈ 600 FT)")]
+        [Range(20f, 1500f)]
+        [SerializeField] private float racetrackAltitudeOffset = 180f; // ~600 FT higher than plane per pilot instruction
+        [Tooltip("Straight leg length of the racetrack holding pattern")]
+        [Range(200f, 3000f)]
+        [SerializeField] private float racetrackLegLength = 1200f;
+        [Tooltip("Turn radius for the 180° turns")]
+        [Range(100f, 1500f)]
+        [SerializeField] private float racetrackTurnRadius = 400f;
+        [Tooltip("Aircraft circling flight speed in Knots")]
+        [Range(60f, 350f)]
+        [SerializeField] private float racetrackSpeedKnots = 160f;
+        [Tooltip("Visual speed multiplier")]
+        [Range(0.2f, 5.0f)]
+        [SerializeField] private float racetrackSpeedMultiplier = 1.8f;
+        [Tooltip("Bank angle during 180° right turns (degrees)")]
+        [Range(10f, 40f)]
+        [SerializeField] private float racetrackBankAngle = 25f;
+        [SerializeField] private bool isPaused = false;
+        public bool IsPaused => isPaused;
+
+        [Header("Dedicated Slide 04 Camera Views (Inspector Controlled)")]
+        [Tooltip("Overview top view camera position (Slide 04 entry view)")]
+        [SerializeField] private Vector3 overviewTopPosition = new Vector3(74f, 5387f, -3440f);
+        [Tooltip("Overview top view camera rotation Euler")]
+        [SerializeField] private Vector3 overviewTopEuler = new Vector3(90f, -90f, 0f);
+        [Tooltip("Use exact Quaternion (0.5, -0.5, 0.5, 0.5) for Overview")]
+        [SerializeField] private bool useExactOverviewQuaternion = true;
+
+        [SerializeField] private Vector3 topViewPositionNE = new Vector3(-1000f, 6500f, -1450f);
+        [SerializeField] private Vector3 topViewEulerNE = new Vector3(90f, -90f, 0f);
+
+        [SerializeField] private Vector3 topViewPositionSE = new Vector3(2600f, 6500f, -1450f);
+        [SerializeField] private Vector3 topViewEulerSE = new Vector3(90f, -90f, 0f);
+
+        [SerializeField] private Vector3 topViewPositionSW = new Vector3(2600f, 6500f, -5050f);
+        [SerializeField] private Vector3 topViewEulerSW = new Vector3(90f, -90f, 0f);
+
+        [SerializeField] private Vector3 topViewPositionNW = new Vector3(-1000f, 6500f, -5050f);
+        [SerializeField] private Vector3 topViewEulerNW = new Vector3(90f, -90f, 0f);
+
+        [SerializeField] private Vector3 sideViewPositionNE = new Vector3(500f, 1500f, -1450f);
+        [SerializeField] private Vector3 sideViewEulerNE = new Vector3(15f, -90f, 0f);
+
+        [SerializeField] private Vector3 sideViewPositionSE = new Vector3(3800f, 1500f, -1450f);
+        [SerializeField] private Vector3 sideViewEulerSE = new Vector3(15f, -90f, 0f);
+
+        [SerializeField] private Vector3 sideViewPositionSW = new Vector3(3800f, 1500f, -5050f);
+        [SerializeField] private Vector3 sideViewEulerSW = new Vector3(15f, 90f, 0f);
+
+        [SerializeField] private Vector3 sideViewPositionNW = new Vector3(-2200f, 1500f, -5050f);
+        [SerializeField] private Vector3 sideViewEulerNW = new Vector3(15f, 90f, 0f);
+
+        // Visual Runtime Structure
+        [Tooltip("If true, 3D floating TextMesh labels are spawned. Kept false by default to remove 3D text in Slide 04.")]
+        [SerializeField] private bool show3DTexts = false;
+        public bool Show3DTexts { get => show3DTexts; set => show3DTexts = value; }
+
+        private GameObject slide04Root;
+        private SectorVisualData[] sectorVisuals = new SectorVisualData[4];
+        private TextMesh statusBadge3D;
+        private Coroutine entryAnimCoroutine;
+        private float currentAnimationProgress = 1f;
+
+        // Tracking changes for live Inspector updates
+        private float lastLegLength = -1f;
+        private float lastTurnRadius = -1f;
+        private float lastAltOffset = -1f;
+        private float lastRacetrackWidth = -1f;
+        private float lastOffsetNE = -99999f;
+        private float lastOffsetSE = -99999f;
+        private float lastOffsetSW = -99999f;
+        private float lastOffsetNW = -99999f;
+        private float lastManualPeakNE = -99999f;
+        private float lastManualPeakSE = -99999f;
+        private float lastManualPeakSW = -99999f;
+        private float lastManualPeakNW = -99999f;
+        private float lastMoc = -99999f;
+        private float lastRadius = -99999f;
+        private float lastPillarHeight = -99999f;
+        private bool lastPillarFromPeak = false;
+
+        // Racetrack Progress
+        private float racetrackProgressDistance = 0f;
+
+        // Other slide aircraft to hide
+        private GameObject slide01And02Aircraft;
+
+        [Header("World Space Sector Images (Badges)")]
+        [SerializeField] private GameObject worldSpaceImagesRoot;
+        [SerializeField] private GameObject badgeNE;
+        [SerializeField] private GameObject badgeSE;
+        [SerializeField] private GameObject badgeSW;
+        [SerializeField] private GameObject badgeNW;
+
+        // Colors per Sector
+        private static readonly Color[] SectorColors = new Color[4]
+        {
+            new Color(0.12f, 0.85f, 1.00f, 1f), // 0: NE - Cyan
+            new Color(1.00f, 0.65f, 0.10f, 1f), // 1: SE - Amber/Orange
+            new Color(0.92f, 0.35f, 0.95f, 1f), // 2: SW - Magenta/Purple
+            new Color(0.15f, 0.92f, 0.45f, 1f)  // 3: NW - Emerald Green
+        };
+
+        private static readonly string[] SectorNames = new string[4]
+        {
+            "NORTH-EAST SECTOR (000° – 090°)",
+            "SOUTH-EAST SECTOR (090° – 180°)",
+            "SOUTH-WEST SECTOR (180° – 270°)",
+            "NORTH-WEST SECTOR (270° – 360°)"
+        };
+
+        private class SectorVisualData
+        {
+            public GameObject rootObj;
+            public MeshFilter planeFilter;
+            public MeshRenderer planeRenderer;
+            public LineRenderer arcLine;
+            public LineRenderer radialLineA;
+            public LineRenderer radialLineB;
+            public LineRenderer clearancePillarLine;
+            public LineRenderer racetrackPathLine;
+            public TextMesh sectorBadgeText;
+            public float peakHeight;
+            public float msaAltitude;
+            public Vector3 obstacleWorldPos;
+        }
+
+        private void Awake()
+        {
+            FindSceneReferences();
+        }
+
+        private void Start()
+        {
+            FindSceneReferences();
+
+            if (isSlide04Active)
+            {
+                ActivateSlide04();
+            }
+            else
+            {
+                // On startup (Slide 01 active), make sure Slide 04 dedicated assets are hidden and original assets are active
+                if (slide043DAssets != null) slide043DAssets.SetActive(false);
+                if (original3DAssets != null) original3DAssets.SetActive(true);
+            }
+        }
+
+        private void OnValidate()
+        {
+            if (aircraftSlide04 != null)
+            {
+                Vector3 targetScale = (aircraftScaleMultiplier > 0.01f)
+                    ? new Vector3(aircraftScaleMultiplier, aircraftScaleMultiplier, aircraftScaleMultiplier)
+                    : aircraftScale;
+                aircraftSlide04.transform.localScale = targetScale;
+            }
+        }
+
+        public void FindSceneReferences()
+        {
+            if (slide043DAssets == null)
+            {
+                slide043DAssets = FindGameObjectEvenIfInactive("3D Assets_for_slide04_only");
+                if (slide043DAssets == null) slide043DAssets = GameObject.Find("3D Assets_for_slide04_only");
+            }
+
+            if (original3DAssets == null)
+            {
+                original3DAssets = FindGameObjectEvenIfInactive("3D Assets (1)");
+                if (original3DAssets == null) original3DAssets = FindGameObjectEvenIfInactive("3D Assets");
+                if (original3DAssets == null) original3DAssets = GameObject.Find("3D Assets (1)");
+                if (original3DAssets == null) original3DAssets = GameObject.Find("3D Assets");
+            }
+
+            if (assetsRoot == null)
+            {
+                if (slide043DAssets != null) assetsRoot = slide043DAssets.transform;
+                else
+                {
+                    var go = GameObject.Find("3D Assets (1)");
+                    if (go == null) go = GameObject.Find("3D Assets");
+                    if (go != null) assetsRoot = go.transform;
+                }
+            }
+
+            if (runwayRoot == null)
+            {
+                var go = GameObject.Find("CAT2 Runway-3");
+                if (go == null) go = GameObject.Find("CAT2 Runway-2");
+                if (go != null) runwayRoot = go.transform;
+            }
+
+            if (vorStation == null)
+            {
+                var go = GameObject.Find("VHP1 (1)");
+                if (go == null) go = GameObject.Find("VHP1");
+                if (go != null) vorStation = go.transform;
+            }
+
+            if (buildingNE == null) buildingNE = FindGameObjectEvenIfInactive("North_east_building");
+            if (buildingSE == null) buildingSE = FindGameObjectEvenIfInactive("South_east_building");
+            if (buildingSW == null) buildingSW = FindGameObjectEvenIfInactive("South_west_building");
+            if (buildingNW == null) buildingNW = FindGameObjectEvenIfInactive("North_west_building");
+
+            if (slide01And02Aircraft == null)
+            {
+                slide01And02Aircraft = GameObject.Find("Low Poly Filler Flight");
+            }
+
+            EnsureSlide04AircraftExists();
+            FindScene3DTextReferences();
+            FindWorldSpaceImages();
+        }
+
+        public void FindWorldSpaceImages()
+        {
+            if (worldSpaceImagesRoot == null)
+            {
+                worldSpaceImagesRoot = FindGameObjectEvenIfInactive("Slide04_world_space_images");
+                if (worldSpaceImagesRoot == null) worldSpaceImagesRoot = FindGameObjectEvenIfInactive("Slide04_World_Space_Images");
+                if (worldSpaceImagesRoot == null)
+                {
+                    var all = Resources.FindObjectsOfTypeAll<GameObject>();
+                    foreach (var go in all)
+                    {
+                        if (go.scene.isLoaded && (go.name == "Slide04_world_space_images" || go.name == "Slide04_World_Space_Images"))
+                        {
+                            worldSpaceImagesRoot = go;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (worldSpaceImagesRoot != null)
+            {
+                if (badgeNE == null)
+                {
+                    Transform t = worldSpaceImagesRoot.transform.Find("NE");
+                    if (t != null) badgeNE = t.gameObject;
+                }
+                if (badgeSE == null)
+                {
+                    Transform t = worldSpaceImagesRoot.transform.Find("SE");
+                    if (t != null) badgeSE = t.gameObject;
+                }
+                if (badgeSW == null)
+                {
+                    Transform t = worldSpaceImagesRoot.transform.Find("SW");
+                    if (t != null) badgeSW = t.gameObject;
+                }
+                if (badgeNW == null)
+                {
+                    Transform t = worldSpaceImagesRoot.transform.Find("NW");
+                    if (t != null) badgeNW = t.gameObject;
+                }
+            }
+        }
+
+        public void UpdateWorldSpaceBadges()
+        {
+            if (worldSpaceImagesRoot == null || badgeNE == null || badgeSE == null || badgeSW == null || badgeNW == null)
+            {
+                FindWorldSpaceImages();
+            }
+
+            if (worldSpaceImagesRoot != null)
+            {
+                worldSpaceImagesRoot.SetActive(isSlide04Active);
+            }
+
+            if (!isSlide04Active) return;
+
+            // In Overview mode, all 4 sector badges are displayed.
+            // When focusing on a specific sector, that sector's badge is visible.
+            if (badgeNE != null) badgeNE.SetActive(isOverviewMode || activeSectorIndex == 0);
+            if (badgeSE != null) badgeSE.SetActive(isOverviewMode || activeSectorIndex == 1);
+            if (badgeSW != null) badgeSW.SetActive(isOverviewMode || activeSectorIndex == 2);
+            if (badgeNW != null) badgeNW.SetActive(isOverviewMode || activeSectorIndex == 3);
+        }
+
+        private GameObject FindGameObjectEvenIfInactive(string name)
+        {
+            var activeObj = GameObject.Find(name);
+            if (activeObj != null) return activeObj;
+
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if (scene.isLoaded)
+            {
+                var roots = scene.GetRootGameObjects();
+                foreach (var root in roots)
+                {
+                    if (root.name == name) return root;
+                    var found = FindInChildren(root.transform, name);
+                    if (found != null) return found.gameObject;
+                }
+            }
+            return null;
+        }
+
+        private Transform FindInChildren(Transform parent, string name)
+        {
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                var child = parent.GetChild(i);
+                if (child.name == name) return child;
+                var found = FindInChildren(child, name);
+                if (found != null) return found;
+            }
+            return null;
+        }
+
+        private void FindScene3DTextReferences()
+        {
+            if (section3DTextNE == null)
+            {
+                section3DTextNE = FindSceneTextObject(new string[] {
+                    "North_East_Text", "North_East Text", "NE_Text", "NE Text", "Text_NE", "Text NE",
+                    "3D Text NE", "3D Text_NE", "3DText_NE", "3DTextNE", "Sector_NE_Text", "Sector NE Text",
+                    "North-East Text", "NE 3D Text", "Text (NE)", "NE"
+                });
+            }
+
+            if (section3DTextSE == null)
+            {
+                section3DTextSE = FindSceneTextObject(new string[] {
+                    "South_East_Text", "South_East Text", "SE_Text", "SE Text", "Text_SE", "Text SE",
+                    "3D Text SE", "3D Text_SE", "3DText_SE", "3DTextSE", "Sector_SE_Text", "Sector SE Text",
+                    "South-East Text", "SE 3D Text", "Text (SE)", "SE"
+                });
+            }
+
+            if (section3DTextSW == null)
+            {
+                section3DTextSW = FindSceneTextObject(new string[] {
+                    "South_West_Text", "South_West Text", "SW_Text", "SW Text", "Text_SW", "Text SW",
+                    "3D Text SW", "3D Text_SW", "3DText_SW", "3DTextSW", "Sector_SW_Text", "Sector SW Text",
+                    "South-West Text", "SW 3D Text", "Text (SW)", "SW"
+                });
+            }
+
+            if (section3DTextNW == null)
+            {
+                section3DTextNW = FindSceneTextObject(new string[] {
+                    "North_West_Text", "North_West Text", "NW_Text", "NW Text", "Text_NW", "Text NW",
+                    "3D Text NW", "3D Text_NW", "3DText_NW", "3DTextNW", "Sector_NW_Text", "Sector NW Text",
+                    "North-West Text", "NW 3D Text", "Text (NW)", "NW"
+                });
+            }
+        }
+
+        private GameObject FindSceneTextObject(string[] candidateNames)
+        {
+            foreach (var name in candidateNames)
+            {
+                var go = GameObject.Find(name);
+                if (go != null) return go;
+            }
+
+            var allObjs = Resources.FindObjectsOfTypeAll<GameObject>();
+            foreach (var go in allObjs)
+            {
+                if (go.hideFlags != HideFlags.None || !go.scene.isLoaded) continue;
+
+                foreach (var name in candidateNames)
+                {
+                    if (string.Equals(go.name, name, System.StringComparison.OrdinalIgnoreCase))
+                    {
+                        return go;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private void EnsureSlide04AircraftExists()
+        {
+            Vector3 targetScale = (aircraftScaleMultiplier > 0.01f)
+                ? new Vector3(aircraftScaleMultiplier, aircraftScaleMultiplier, aircraftScaleMultiplier)
+                : aircraftScale;
+
+            if (aircraftSlide04 != null)
+            {
+                aircraftSlide04.transform.localScale = targetScale;
+                return;
+            }
+
+            var existing = GameObject.Find("Low Poly Filler Flight_for_slide_04");
+            if (existing != null)
+            {
+                aircraftSlide04 = existing;
+                aircraftSlide04.transform.localScale = targetScale;
+                return;
+            }
+
+            // Duplicate template
+            GameObject template = GameObject.Find("Low Poly Filler Flight_ for_slide_03");
+            if (template == null) template = GameObject.Find("Low Poly Filler Flight");
+
+            if (template != null)
+            {
+                aircraftSlide04 = Instantiate(template);
+                aircraftSlide04.name = "Low Poly Filler Flight_for_slide_04";
+                aircraftSlide04.transform.localScale = targetScale;
+                aircraftSlide04.SetActive(false);
+            }
+        }
+
+        #region Slide Lifecycle
+
+        public void ActivateSlide04()
+        {
+            isSlide04Active = true;
+            isPaused = false;
+            FindSceneReferences();
+
+            // 1. Enable dedicated Slide 04 assets and disable original 3D assets
+            if (original3DAssets != null) original3DAssets.SetActive(false);
+            if (slide043DAssets != null) slide043DAssets.SetActive(true);
+
+            // 2. Cache and apply scale reduction for WebGL
+            ApplyDioramaScaling(true);
+
+            // 3. Hide Slide 01/02 and Slide 03 aircraft
+            if (slide01And02Aircraft != null) slide01And02Aircraft.SetActive(false);
+            var s3 = FindFirstObjectByType<Slide03_SpeedCategoriesController>();
+            if (s3 != null) s3.DeactivateSlide03();
+
+            // 3. Build or activate diorama
+            if (slide04Root == null)
+            {
+                BuildSlide04Diorama();
+            }
+            else
+            {
+                slide04Root.SetActive(true);
+            }
+
+            // 4. Activate dedicated Slide 04 aircraft with live scale
+            if (aircraftSlide04 != null)
+            {
+                Vector3 targetScale = (aircraftScaleMultiplier > 0.01f)
+                    ? new Vector3(aircraftScaleMultiplier, aircraftScaleMultiplier, aircraftScaleMultiplier)
+                    : aircraftScale;
+                aircraftSlide04.transform.localScale = targetScale;
+                aircraftSlide04.SetActive(true);
+            }
+
+            // 5. Entry Animation or Instant Display
+            if (entryAnimCoroutine != null) StopCoroutine(entryAnimCoroutine);
+            if (animateOnEntry)
+            {
+                entryAnimCoroutine = StartCoroutine(AnimateEntryRoutine());
+            }
+            else
+            {
+                currentAnimationProgress = 1f;
+                UpdateDioramaVisuals();
+            }
+
+            // Start in 25 NM Overview mode every time user enters Slide 04
+            isOverviewMode = true;
+            if (!show3DTexts) Remove3DTexts();
+            UpdateDioramaVisuals();
+            UpdateWorldSpaceBadges();
+
+            // 6. Camera switch to Slide 04 Overview Top View (Exact user transform)
+            var camCtrl = FindFirstObjectByType<ATPL_CameraController>();
+            if (camCtrl != null)
+            {
+                camCtrl.SetCameraView(ATPLCameraView.TopRadar, immediate: true);
+            }
+        }
+
+        public void DeactivateSlide04()
+        {
+            isSlide04Active = false;
+            isPaused = false;
+
+            if (entryAnimCoroutine != null)
+            {
+                StopCoroutine(entryAnimCoroutine);
+                entryAnimCoroutine = null;
+            }
+
+            // 1. Restore scales for WebGL
+            ApplyDioramaScaling(false);
+
+            // 2. Disable dedicated Slide 04 assets and restore original 3D assets
+            if (slide043DAssets != null) slide043DAssets.SetActive(false);
+            if (original3DAssets != null) original3DAssets.SetActive(true);
+
+            // 3. Hide Slide 04 aircraft & diorama
+            if (aircraftSlide04 != null) aircraftSlide04.SetActive(false);
+            if (slide04Root != null) slide04Root.SetActive(false);
+            if (worldSpaceImagesRoot != null) worldSpaceImagesRoot.SetActive(false);
+            HideSection3DTexts();
+
+            // 4. Restore Slide 01/02 aircraft
+            if (slide01And02Aircraft != null) slide01And02Aircraft.SetActive(true);
+        }
+
+        public void UpdateSection3DTexts()
+        {
+            if (!show3DTexts)
+            {
+                HideSection3DTexts();
+                return;
+            }
+
+            GameObject[] texts = new GameObject[4] { section3DTextNE, section3DTextSE, section3DTextSW, section3DTextNW };
+
+            for (int i = 0; i < 4; i++)
+            {
+                if (texts[i] == null) continue;
+
+                bool shouldBeActive = false;
+                if (isSlide04Active)
+                {
+                    if (isOverviewMode)
+                    {
+                        shouldBeActive = showAll3DTextsInOverview;
+                    }
+                    else
+                    {
+                        shouldBeActive = (i == activeSectorIndex) || (!hideInactiveSection3DTexts);
+                    }
+                }
+
+                if (texts[i].activeSelf != shouldBeActive)
+                {
+                    texts[i].SetActive(shouldBeActive);
+                }
+            }
+        }
+
+        public void HideSection3DTexts()
+        {
+            GameObject[] texts = new GameObject[4] { section3DTextNE, section3DTextSE, section3DTextSW, section3DTextNW };
+            for (int i = 0; i < 4; i++)
+            {
+                if (texts[i] != null && texts[i].activeSelf)
+                {
+                    texts[i].SetActive(false);
+                }
+            }
+        }
+
+        public void Remove3DTexts()
+        {
+            if (statusBadge3D != null && statusBadge3D.gameObject != null)
+            {
+                Destroy(statusBadge3D.gameObject);
+                statusBadge3D = null;
+            }
+            if (sectorVisuals != null)
+            {
+                for (int i = 0; i < sectorVisuals.Length; i++)
+                {
+                    if (sectorVisuals[i] != null && sectorVisuals[i].sectorBadgeText != null)
+                    {
+                        Destroy(sectorVisuals[i].sectorBadgeText.gameObject);
+                        sectorVisuals[i].sectorBadgeText = null;
+                    }
+                }
+            }
+            if (slide04Root != null)
+            {
+                TextMesh[] allTm = slide04Root.GetComponentsInChildren<TextMesh>(true);
+                for (int i = 0; i < allTm.Length; i++)
+                {
+                    if (allTm[i] != null) Destroy(allTm[i].gameObject);
+                }
+            }
+            HideSection3DTexts();
+        }
+
+        private void ApplyDioramaScaling(bool forSlide04)
+        {
+            // Do not alter localScale of 3D Assets - original and slide 04 assets are distinct GameObjects,
+            // each preserving their user-configured transform without runtime distortion.
+            if (forSlide04)
+            {
+                if (runwayRoot != null)
+                {
+                    prevRunwayScale = runwayRoot.localScale;
+                    runwayRoot.localScale = slide04DioramaScale;
+                }
+                if (vorStation != null)
+                {
+                    prevVorPos = vorStation.position;
+                    prevVorScale = vorStation.localScale;
+                    vorStation.position = slide04VorPos;
+                    vorStation.localScale = slide04VorScale;
+                }
+            }
+            else
+            {
+                if (runwayRoot != null) runwayRoot.localScale = standardDioramaScale;
+                if (vorStation != null)
+                {
+                    vorStation.position = prevVorPos;
+                    vorStation.localScale = prevVorScale;
+                }
+            }
+        }
+
+        #endregion
+
+        #region Sector Switching & Controls
+
+        public void SetSector(int index)
+        {
+            isOverviewMode = false;
+            activeSectorIndex = Mathf.Clamp(index, 0, 3);
+            racetrackProgressDistance = 0f;
+            UpdateDioramaVisuals();
+        }
+
+        public void SetOverviewMode()
+        {
+            isOverviewMode = true;
+            UpdateDioramaVisuals();
+        }
+
+        public float GetSectorHeightOffset(int sectorIndex)
+        {
+            switch (sectorIndex)
+            {
+                case 0: return heightOffsetNE;
+                case 1: return heightOffsetSE;
+                case 2: return heightOffsetSW;
+                case 3: return heightOffsetNW;
+                default: return 0f;
+            }
+        }
+
+        public void TogglePause()
+        {
+            isPaused = !isPaused;
+        }
+
+        public string GetSectorName(int index)
+        {
+            return SectorNames[Mathf.Clamp(index, 0, 3)];
+        }
+
+        public Color GetSectorColor(int index)
+        {
+            return SectorColors[Mathf.Clamp(index, 0, 3)];
+        }
+
+        public float GetSectorPeakHeight(int index)
+        {
+            if (sectorVisuals[index] != null) return sectorVisuals[index].peakHeight;
+            return CalculateBuildingPeak(index);
+        }
+
+        public float GetSectorMSAAltitude(int index)
+        {
+            if (sectorVisuals[index] != null) return sectorVisuals[index].msaAltitude;
+            return CalculateBuildingPeak(index) + mocWorldUnits + GetSectorHeightOffset(index);
+        }
+
+        public string GetSectorObstacleName(int index)
+        {
+            switch (index)
+            {
+                case 0: return buildingNE != null ? buildingNE.name : "North_east_building";
+                case 1: return buildingSE != null ? buildingSE.name : "South_east_building";
+                case 2: return buildingSW != null ? buildingSW.name : "South_west_building";
+                case 3: return buildingNW != null ? buildingNW.name : "North_west_building";
+                default: return "Unknown Obstacle";
+            }
+        }
+
+        #endregion
+
+        #region Diorama Construction & Visuals
+
+        private void BuildSlide04Diorama()
+        {
+            slide04Root = new GameObject("Slide04_MSA_25NM_Diorama");
+
+            for (int i = 0; i < 4; i++)
+            {
+                sectorVisuals[i] = CreateSectorWedgeVisual(i);
+            }
+
+            // Main Status Billboard Badge
+            GameObject badgeObj = new GameObject("Slide04_StatusBadge_3D");
+            badgeObj.transform.SetParent(slide04Root.transform, false);
+            statusBadge3D = badgeObj.AddComponent<TextMesh>();
+            statusBadge3D.fontSize = 32;
+            statusBadge3D.characterSize = 1.8f;
+            statusBadge3D.alignment = TextAlignment.Center;
+            statusBadge3D.anchor = TextAnchor.MiddleCenter;
+            statusBadge3D.fontStyle = FontStyle.Bold;
+
+            var wsCheck = GameObject.Find("Slide04_world_space_images") ?? GameObject.Find("Slide04_World_Space_Images");
+            if (wsCheck != null)
+            {
+                badgeObj.SetActive(false);
+            }
+
+            UpdateDioramaVisuals();
+        }
+
+        private SectorVisualData CreateSectorWedgeVisual(int sectorIndex)
+        {
+            SectorVisualData data = new SectorVisualData();
+
+            GameObject secObj = new GameObject($"Sector_{GetSectorAcronym(sectorIndex)}_Wedge");
+            secObj.transform.SetParent(slide04Root.transform, false);
+            data.rootObj = secObj;
+
+            // 1. Procedural 3D Fan Mesh (Cake top plane)
+            GameObject planeObj = new GameObject("Cake_TopPlane");
+            planeObj.transform.SetParent(secObj.transform, false);
+            data.planeFilter = planeObj.AddComponent<MeshFilter>();
+            data.planeRenderer = planeObj.AddComponent<MeshRenderer>();
+            data.planeRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            data.planeRenderer.receiveShadows = false;
+
+            Material mat = CreateTransparentUnlitMaterial(SectorColors[sectorIndex]);
+            data.planeRenderer.material = mat;
+
+            // 2. Arc Outline LineRenderer
+            data.arcLine = CreateLineObject(secObj.transform, "Arc_BoundaryLine", SectorColors[sectorIndex]);
+            data.arcLine.useWorldSpace = true;
+            data.arcLine.loop = false;
+
+            // 3. Radial Boundary Line A (Start radial from VOR)
+            data.radialLineA = CreateLineObject(secObj.transform, "Radial_Line_Start", SectorColors[sectorIndex]);
+            data.radialLineA.useWorldSpace = true;
+
+            // 4. Radial Boundary Line B (End radial from VOR)
+            data.radialLineB = CreateLineObject(secObj.transform, "Radial_Line_End", SectorColors[sectorIndex]);
+            data.radialLineB.useWorldSpace = true;
+
+            // 5. Controlling Obstacle Pillar & Peak Marker
+            data.clearancePillarLine = CreateLineObject(secObj.transform, "Obstacle_MOC_Pillar", Color.white);
+            data.clearancePillarLine.useWorldSpace = true;
+
+            // 6. Highlighted Racetrack Line Path
+            data.racetrackPathLine = CreateLineObject(secObj.transform, "Racetrack_PathLine", SectorColors[sectorIndex]);
+            data.racetrackPathLine.useWorldSpace = true;
+            data.racetrackPathLine.loop = true;
+
+            // 7. 3D Floating Badge over sector
+            GameObject badgeObj = new GameObject("Sector_BadgeText");
+            badgeObj.transform.SetParent(secObj.transform, false);
+            data.sectorBadgeText = badgeObj.AddComponent<TextMesh>();
+            data.sectorBadgeText.fontSize = 28;
+            data.sectorBadgeText.characterSize = 1.6f;
+            data.sectorBadgeText.alignment = TextAlignment.Center;
+            data.sectorBadgeText.anchor = TextAnchor.MiddleCenter;
+            data.sectorBadgeText.fontStyle = FontStyle.Bold;
+
+            return data;
+        }
+
+        private LineRenderer CreateLineObject(Transform parent, string name, Color color)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            LineRenderer lr = go.AddComponent<LineRenderer>();
+            lr.material = CreateLineMaterial(color);
+            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lr.receiveShadows = false;
+            return lr;
+        }
+
+        private Material CreateLineMaterial(Color color)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null) shader = Shader.Find("Sprites/Default");
+            if (shader == null) shader = Shader.Find("Unlit/Color");
+            Material mat = new Material(shader);
+            mat.color = color;
+            return mat;
+        }
+
+        private Material CreateTransparentUnlitMaterial(Color color)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null) shader = Shader.Find("Sprites/Default");
+            if (shader == null) shader = Shader.Find("Unlit/Color");
+            Material mat = new Material(shader);
+
+            // Configure transparency
+            mat.SetFloat("_Surface", 1); // Transparent
+            mat.SetFloat("_Blend", 0);   // Alpha blend
+            mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.SetInt("_ZWrite", 0);
+            mat.renderQueue = 3000;
+            mat.color = color;
+            return mat;
+        }
+
+        private string GetSectorAcronym(int index)
+        {
+            switch (index)
+            {
+                case 0: return "NE";
+                case 1: return "SE";
+                case 2: return "SW";
+                case 3: return "NW";
+                default: return "NE";
+            }
+        }
+
+        #endregion
+
+        #region Animation Routine
+
+        private IEnumerator AnimateEntryRoutine()
+        {
+            float elapsed = 0f;
+            currentAnimationProgress = 0.01f;
+
+            while (elapsed < animationDuration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / animationDuration);
+                currentAnimationProgress = 1f - Mathf.Pow(1f - t, 3f);
+                UpdateDioramaVisuals();
+                yield return null;
+            }
+
+            currentAnimationProgress = 1f;
+            UpdateDioramaVisuals();
+            entryAnimCoroutine = null;
+        }
+
+        #endregion
+
+        #region Coordinate Geometry & Altitude Calculation
+
+        public Vector3 GetVorCenterPosition()
+        {
+            if (vorStation != null) return vorStation.position;
+            return slide04VorPos;
+        }
+
+        private float CalculateBuildingPeak(int sectorIndex)
+        {
+            float manual = 0f;
+            GameObject bObj = null;
+
+            switch (sectorIndex)
+            {
+                case 0: manual = manualPeakHeightNE; bObj = buildingNE; break;
+                case 1: manual = manualPeakHeightSE; bObj = buildingSE; break;
+                case 2: manual = manualPeakHeightSW; bObj = buildingSW; break;
+                case 3: manual = manualPeakHeightNW; bObj = buildingNW; break;
+            }
+
+            if (manual > 0.01f) return manual;
+            if (bObj == null) return 150f;
+
+            var renderers = bObj.GetComponentsInChildren<Renderer>(true);
+            if (renderers.Length == 0) return bObj.transform.position.y;
+
+            float max = float.MinValue;
+            foreach (var r in renderers)
+            {
+                if (r.bounds.max.y > max) max = r.bounds.max.y;
+            }
+            return (max > float.MinValue) ? max : bObj.transform.position.y;
+        }
+
+        private Vector3 GetBuildingWorldPos(int sectorIndex)
+        {
+            GameObject bObj = null;
+            switch (sectorIndex)
+            {
+                case 0: bObj = buildingNE; break;
+                case 1: bObj = buildingSE; break;
+                case 2: bObj = buildingSW; break;
+                case 3: bObj = buildingNW; break;
+            }
+            return (bObj != null) ? bObj.transform.position : GetVorCenterPosition();
+        }
+
+        /// <summary>
+        /// Converts compass bearing (degrees: 000=North, 090=East, 180=South, 270=West)
+        /// into Cartesian offset based on user coordinate system:
+        /// North = -X, South = +X, East = +Z, West = -Z.
+        /// </summary>
+        public Vector3 GetPointFromBearing(Vector3 center, float bearingDeg, float dist, float yAltitude)
+        {
+            float rad = bearingDeg * Mathf.Deg2Rad;
+            float dx = -dist * Mathf.Cos(rad);
+            float dz = dist * Mathf.Sin(rad);
+            return new Vector3(center.x + dx, yAltitude, center.z + dz);
+        }
+
+        public List<Vector3> CalculateRacetrackPoints(int sectorIndex, int arcSubdivisions = 24)
+        {
+            List<Vector3> points = new List<Vector3>();
+            SectorVisualData sec = (sectorVisuals != null && sectorIndex >= 0 && sectorIndex < sectorVisuals.Length) ? sectorVisuals[sectorIndex] : null;
+            float msa = (sec != null) ? sec.msaAltitude : (CalculateBuildingPeak(sectorIndex) + mocWorldUnits + GetSectorHeightOffset(sectorIndex));
+            float flightY = msa + racetrackAltitudeOffset;
+
+            float L = racetrackLegLength;
+            float r = racetrackTurnRadius;
+
+            Vector3 center = GetVorCenterPosition();
+            float midBearing = sectorIndex * 90f + 45f;
+            Vector3 patternCenter = GetPointFromBearing(center, midBearing, radiusWorldUnits * 0.55f, flightY);
+
+            // Forward direction must be purely in horizontal X-Z plane with 0 vertical drift
+            Vector3 fwdPt = GetPointFromBearing(center, midBearing + 5f, radiusWorldUnits * 0.55f, flightY);
+            Vector3 fwdDir = fwdPt - patternCenter;
+            fwdDir.y = 0f;
+            fwdDir = fwdDir.normalized;
+
+            Vector3 rightDir = Vector3.Cross(Vector3.up, fwdDir);
+            rightDir.y = 0f;
+            rightDir = rightDir.normalized;
+
+            // Leg 1: Inbound Straight (-L/2 to +L/2)
+            Vector3 leg1Start = patternCenter - (fwdDir * (L * 0.5f)) - (rightDir * r);
+            Vector3 leg1End = patternCenter + (fwdDir * (L * 0.5f)) - (rightDir * r);
+            leg1Start.y = flightY;
+            leg1End.y = flightY;
+            points.Add(leg1Start);
+            points.Add(leg1End);
+
+            // Turn 1: 180° Right Turn at turn center (+L/2, 0)
+            Vector3 turn1Center = patternCenter + (fwdDir * (L * 0.5f));
+            turn1Center.y = flightY;
+            for (int i = 1; i <= arcSubdivisions; i++)
+            {
+                float ang = -Mathf.PI * 0.5f + (Mathf.PI * ((float)i / arcSubdivisions));
+                Vector3 pt = turn1Center + (rightDir * (r * Mathf.Sin(ang))) + (fwdDir * (r * Mathf.Cos(ang)));
+                pt.y = flightY;
+                points.Add(pt);
+            }
+
+            // Leg 2: Outbound Straight (+L/2 to -L/2)
+            Vector3 leg2Start = patternCenter + (fwdDir * (L * 0.5f)) + (rightDir * r);
+            Vector3 leg2End = patternCenter - (fwdDir * (L * 0.5f)) + (rightDir * r);
+            leg2Start.y = flightY;
+            leg2End.y = flightY;
+            points.Add(leg2Start);
+            points.Add(leg2End);
+
+            // Turn 2: 180° Right Turn at turn center (-L/2, 0)
+            Vector3 turn2Center = patternCenter - (fwdDir * (L * 0.5f));
+            turn2Center.y = flightY;
+            for (int i = 1; i <= arcSubdivisions; i++)
+            {
+                float ang = Mathf.PI * 0.5f + (Mathf.PI * ((float)i / arcSubdivisions));
+                Vector3 pt = turn2Center + (rightDir * (r * Mathf.Sin(ang))) + (fwdDir * (r * Mathf.Cos(ang)));
+                pt.y = flightY;
+                points.Add(pt);
+            }
+
+            return points;
+        }
+
+        #endregion
+
+        #region Visual Refresh
+
+        private void UpdateDioramaVisuals()
+        {
+            if (slide04Root == null) return;
+
+            Vector3 center = GetVorCenterPosition();
+            float currentRadius = radiusWorldUnits * currentAnimationProgress;
+            int arcSegments = 36;
+
+            for (int i = 0; i < 4; i++)
+            {
+                SectorVisualData sec = sectorVisuals[i];
+                if (sec == null) continue;
+
+                bool isActive = (i == activeSectorIndex && !isOverviewMode);
+                float peak = CalculateBuildingPeak(i);
+                float msa = peak + mocWorldUnits + GetSectorHeightOffset(i);
+                sec.peakHeight = peak;
+                sec.msaAltitude = msa;
+                sec.obstacleWorldPos = GetBuildingWorldPos(i);
+
+                float startBearing = i * 90f;
+                float endBearing = (i + 1) * 90f;
+                float midBearing = startBearing + 45f;
+
+                // Color & Alpha
+                Color baseColor = SectorColors[i];
+                Color planeColor = baseColor;
+                planeColor.a = isOverviewMode ? 0.22f : (isActive ? 0.40f : 0.08f);
+                if (sec.planeRenderer != null) sec.planeRenderer.material.color = planeColor;
+
+                float lineWidth = isOverviewMode ? (activeBoundaryLineWidth * 0.70f) : (isActive ? activeBoundaryLineWidth : inactiveBoundaryLineWidth);
+
+                // 1. Radial Line A
+                Vector3 startPerimeterPoint = GetPointFromBearing(center, startBearing, currentRadius, msa);
+                Vector3 centerAtMsa = new Vector3(center.x, msa, center.z);
+                sec.radialLineA.positionCount = 2;
+                sec.radialLineA.SetPosition(0, centerAtMsa);
+                sec.radialLineA.SetPosition(1, startPerimeterPoint);
+                sec.radialLineA.startWidth = lineWidth;
+                sec.radialLineA.endWidth = lineWidth;
+                Color radialColor = baseColor;
+                radialColor.a = isOverviewMode ? 0.75f : (isActive ? 1.0f : 0.35f);
+                sec.radialLineA.material.color = radialColor;
+
+                // 2. Radial Line B
+                Vector3 endPerimeterPoint = GetPointFromBearing(center, endBearing, currentRadius, msa);
+                sec.radialLineB.positionCount = 2;
+                sec.radialLineB.SetPosition(0, centerAtMsa);
+                sec.radialLineB.SetPosition(1, endPerimeterPoint);
+                sec.radialLineB.startWidth = lineWidth;
+                sec.radialLineB.endWidth = lineWidth;
+                sec.radialLineB.material.color = radialColor;
+
+                // 3. Arc Line
+                sec.arcLine.positionCount = arcSegments + 1;
+                sec.arcLine.startWidth = lineWidth;
+                sec.arcLine.endWidth = lineWidth;
+                sec.arcLine.material.color = radialColor;
+
+                List<Vector3> meshVertices = new List<Vector3>();
+                meshVertices.Add(centerAtMsa);
+
+                for (int s = 0; s <= arcSegments; s++)
+                {
+                    float bearing = Mathf.Lerp(startBearing, endBearing, (float)s / arcSegments);
+                    Vector3 pt = GetPointFromBearing(center, bearing, currentRadius, msa);
+                    sec.arcLine.SetPosition(s, pt);
+                    meshVertices.Add(pt);
+                }
+
+                // 4. Update Procedural Top Plane Mesh
+                UpdateSectorMesh(sec.planeFilter, meshVertices);
+
+                // 5. Obstacle Pillar & MOC Marker (Pilot Tuned Same Height)
+                Vector3 obsGround = new Vector3(sec.obstacleWorldPos.x, center.y, sec.obstacleWorldPos.z);
+                Vector3 obsPeak = new Vector3(sec.obstacleWorldPos.x, peak, sec.obstacleWorldPos.z);
+
+                if (uniformPillarHeight)
+                {
+                    Vector3 mocTop = obsPeak + Vector3.up * pillarHeightWorldUnits;
+                    if (pillarFromPeakOnly)
+                    {
+                        sec.clearancePillarLine.positionCount = 2;
+                        sec.clearancePillarLine.SetPosition(0, obsPeak);
+                        sec.clearancePillarLine.SetPosition(1, mocTop);
+                    }
+                    else
+                    {
+                        sec.clearancePillarLine.positionCount = 3;
+                        sec.clearancePillarLine.SetPosition(0, obsGround);
+                        sec.clearancePillarLine.SetPosition(1, obsPeak);
+                        sec.clearancePillarLine.SetPosition(2, mocTop);
+                    }
+                }
+                else
+                {
+                    Vector3 obsMoc = new Vector3(sec.obstacleWorldPos.x, msa, sec.obstacleWorldPos.z);
+                    sec.clearancePillarLine.positionCount = 3;
+                    sec.clearancePillarLine.SetPosition(0, obsGround);
+                    sec.clearancePillarLine.SetPosition(1, obsPeak);
+                    sec.clearancePillarLine.SetPosition(2, obsMoc);
+                }
+
+                sec.clearancePillarLine.startWidth = isActive ? 12f : 4f;
+                sec.clearancePillarLine.endWidth = isActive ? 12f : 4f;
+                Color pillarCol = isActive ? Color.white : new Color(1f, 1f, 1f, 0.25f);
+                sec.clearancePillarLine.material.color = pillarCol;
+
+                // 6. Highlighted Racetrack Flight Path Line (Distinct from Plane Color)
+                if (sec.racetrackPathLine != null)
+                {
+                    List<Vector3> trackPoints = CalculateRacetrackPoints(i, 24);
+                    sec.racetrackPathLine.positionCount = trackPoints.Count;
+                    sec.racetrackPathLine.SetPositions(trackPoints.ToArray());
+
+                    float trackWidth = isOverviewMode ? inactiveRacetrackLineWidth : (isActive ? racetrackLineWidth : inactiveRacetrackLineWidth);
+                    sec.racetrackPathLine.startWidth = trackWidth;
+                    sec.racetrackPathLine.endWidth = trackWidth;
+
+                    // Pilot instructed: Racetrack line color must be distinct from plane color
+                    Color trackColor = isActive ? activeRacetrackColor : inactiveRacetrackColor;
+                    if (isOverviewMode)
+                    {
+                        trackColor = activeRacetrackColor;
+                        trackColor.a = 0.65f;
+                    }
+                    sec.racetrackPathLine.material.color = trackColor;
+                    sec.racetrackPathLine.gameObject.SetActive(isActive || showAllRacetrackPaths || isOverviewMode);
+                }
+
+                // 7. Sector Text Badge (Hide if scene 3D text is used to avoid duplicate text overlay)
+                if (sec.sectorBadgeText != null)
+                {
+                    bool hasSceneText = (i == 0 && section3DTextNE != null) ||
+                                        (i == 1 && section3DTextSE != null) ||
+                                        (i == 2 && section3DTextSW != null) ||
+                                        (i == 3 && section3DTextNW != null);
+
+                    if (hasSceneText)
+                    {
+                        sec.sectorBadgeText.gameObject.SetActive(false);
+                    }
+                    else
+                    {
+                        Vector3 badgePos = GetPointFromBearing(center, midBearing, currentRadius * 0.72f, msa + 80f);
+                        sec.sectorBadgeText.transform.position = badgePos;
+                        sec.sectorBadgeText.color = baseColor;
+                        string acr = GetSectorAcronym(i);
+                        float msaFeet = msa * 3.28084f;
+                        float mocFeet = mocWorldUnits * 3.28084f;
+                        sec.sectorBadgeText.text = $"{acr} SECTOR\n<size=20>MSA: {msaFeet:F0} FT (MOC +{mocFeet:F0} FT)</size>";
+                        sec.sectorBadgeText.gameObject.SetActive(isActive || isOverviewMode || currentAnimationProgress > 0.95f);
+                    }
+                }
+            }
+
+            // 8. Update User's Scene 3D Texts
+            UpdateSection3DTexts();
+
+            // 9. Update Main 3D Status Badge
+            UpdateMainStatusBadge();
+
+            // 10. Update World Space Sector Badges
+            UpdateWorldSpaceBadges();
+        }
+
+        private void UpdateSectorMesh(MeshFilter filter, List<Vector3> verts)
+        {
+            if (filter == null) return;
+
+            Mesh mesh = filter.sharedMesh;
+            if (mesh == null)
+            {
+                mesh = new Mesh();
+                mesh.name = "SectorCakeMesh";
+                filter.mesh = mesh;
+            }
+            mesh.Clear();
+
+            Transform tr = filter.transform;
+            Vector3[] localVerts = new Vector3[verts.Count];
+            for (int i = 0; i < verts.Count; i++)
+            {
+                localVerts[i] = tr.InverseTransformPoint(verts[i]);
+            }
+
+            List<int> triangles = new List<int>();
+            for (int s = 1; s < verts.Count - 1; s++)
+            {
+                // Front face
+                triangles.Add(0);
+                triangles.Add(s);
+                triangles.Add(s + 1);
+
+                // Back face
+                triangles.Add(0);
+                triangles.Add(s + 1);
+                triangles.Add(s);
+            }
+
+            mesh.vertices = localVerts;
+            mesh.triangles = triangles.ToArray();
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+        }
+
+        private void UpdateMainStatusBadge()
+        {
+            if (statusBadge3D == null) return;
+
+            var wsCheck = GameObject.Find("Slide04_world_space_images") ?? GameObject.Find("Slide04_World_Space_Images");
+            if (wsCheck != null)
+            {
+                statusBadge3D.gameObject.SetActive(false);
+                return;
+            }
+
+            Vector3 center = GetVorCenterPosition();
+            SectorVisualData activeSec = sectorVisuals[activeSectorIndex];
+            if (activeSec == null) return;
+
+            float midBearing = activeSectorIndex * 90f + 45f;
+            Vector3 badgePos = GetPointFromBearing(center, midBearing, radiusWorldUnits * 0.40f, activeSec.msaAltitude + 160f);
+            statusBadge3D.transform.position = badgePos;
+            statusBadge3D.color = SectorColors[activeSectorIndex];
+
+            string secName = SectorNames[activeSectorIndex];
+            string obsName = GetSectorObstacleName(activeSectorIndex);
+            float peakFeet = activeSec.peakHeight * 3.28084f;
+            float msaFeet = activeSec.msaAltitude * 3.28084f;
+            float mocFeet = mocWorldUnits * 3.28084f;
+
+            if (isOverviewMode)
+            {
+                statusBadge3D.text = $"ICAO 25 NM MINIMUM SECTOR ALTITUDES\n<size=22><color=#FFFFFF>CENTER: VOR/DME [VHP1] (ELEV: {center.y * 3.28084f:F0} FT)</color></size>\n<size=18>MOC: +{mocFeet:F0} FT | SELECT ANY SECTOR (NE, SE, SW, NW) TO VIEW DETAILS</size>";
+            }
+            else
+            {
+                statusBadge3D.text = $"{secName}\n<size=22><color=#FFFFFF>CONTROLLING OBSTACLE: {obsName.ToUpper()} (PEAK: {peakFeet:F0} FT)</color></size>\n<size=18>MOC: +{mocFeet:F0} FT | MINIMUM SECTOR ALTITUDE: {msaFeet:F0} FT</size>";
+            }
+        }
+
+        #endregion
+
+        #region Racetrack Flight Procedure
+
+        private void Update()
+        {
+            if (!isSlide04Active) return;
+
+            // 1. Live aircraft sizing in Inspector
+            if (aircraftSlide04 != null)
+            {
+                Vector3 targetScale = (aircraftScaleMultiplier > 0.01f)
+                    ? new Vector3(aircraftScaleMultiplier, aircraftScaleMultiplier, aircraftScaleMultiplier)
+                    : aircraftScale;
+                if (aircraftSlide04.transform.localScale != targetScale)
+                {
+                    aircraftSlide04.transform.localScale = targetScale;
+                }
+            }
+
+            // 2. Live Inspector height offsets & geometry updates
+            if (sectorVisuals[0] != null && sectorVisuals[0].arcLine != null)
+            {
+                bool activeWidthChanged = Mathf.Abs(sectorVisuals[activeSectorIndex].arcLine.startWidth - activeBoundaryLineWidth) > 0.05f;
+                bool trackWidthChanged = sectorVisuals[activeSectorIndex].racetrackPathLine != null &&
+                    Mathf.Abs(sectorVisuals[activeSectorIndex].racetrackPathLine.startWidth - racetrackLineWidth) > 0.05f;
+                bool geomChanged = Mathf.Abs(lastLegLength - racetrackLegLength) > 0.5f ||
+                    Mathf.Abs(lastTurnRadius - racetrackTurnRadius) > 0.5f ||
+                    Mathf.Abs(lastAltOffset - racetrackAltitudeOffset) > 0.5f ||
+                    Mathf.Abs(lastRacetrackWidth - racetrackLineWidth) > 0.05f;
+
+                bool heightChanged = Mathf.Abs(lastOffsetNE - heightOffsetNE) > 0.1f ||
+                    Mathf.Abs(lastOffsetSE - heightOffsetSE) > 0.1f ||
+                    Mathf.Abs(lastOffsetSW - heightOffsetSW) > 0.1f ||
+                    Mathf.Abs(lastOffsetNW - heightOffsetNW) > 0.1f ||
+                    Mathf.Abs(lastManualPeakNE - manualPeakHeightNE) > 0.1f ||
+                    Mathf.Abs(lastManualPeakSE - manualPeakHeightSE) > 0.1f ||
+                    Mathf.Abs(lastManualPeakSW - manualPeakHeightSW) > 0.1f ||
+                    Mathf.Abs(lastManualPeakNW - manualPeakHeightNW) > 0.1f ||
+                    Mathf.Abs(lastMoc - mocWorldUnits) > 0.1f ||
+                    Mathf.Abs(lastRadius - radiusWorldUnits) > 0.5f;
+
+                bool pillarChanged = Mathf.Abs(lastPillarHeight - pillarHeightWorldUnits) > 0.1f ||
+                    (lastPillarFromPeak != pillarFromPeakOnly);
+
+                if (activeWidthChanged || trackWidthChanged || geomChanged || heightChanged || pillarChanged)
+                {
+                    lastLegLength = racetrackLegLength;
+                    lastTurnRadius = racetrackTurnRadius;
+                    lastAltOffset = racetrackAltitudeOffset;
+                    lastRacetrackWidth = racetrackLineWidth;
+                    lastOffsetNE = heightOffsetNE;
+                    lastOffsetSE = heightOffsetSE;
+                    lastOffsetSW = heightOffsetSW;
+                    lastOffsetNW = heightOffsetNW;
+                    lastManualPeakNE = manualPeakHeightNE;
+                    lastManualPeakSE = manualPeakHeightSE;
+                    lastManualPeakSW = manualPeakHeightSW;
+                    lastManualPeakNW = manualPeakHeightNW;
+                    lastMoc = mocWorldUnits;
+                    lastRadius = radiusWorldUnits;
+                    lastPillarHeight = pillarHeightWorldUnits;
+                    lastPillarFromPeak = pillarFromPeakOnly;
+                    UpdateDioramaVisuals();
+                }
+            }
+
+            // 3. Update aircraft along racetrack pattern
+            UpdateRacetrackFlight();
+        }
+
+        private void UpdateRacetrackFlight()
+        {
+            if (aircraftSlide04 == null) return;
+
+            SectorVisualData activeSec = sectorVisuals[activeSectorIndex];
+            if (activeSec == null) return;
+
+            float flightY = activeSec.msaAltitude + racetrackAltitudeOffset;
+            float L = racetrackLegLength;
+            float r = racetrackTurnRadius;
+            float loopPerimeter = 2f * L + 2f * Mathf.PI * r;
+
+            float speedUnitsPerSec = racetrackSpeedKnots * 0.514444f * 0.1f * racetrackSpeedMultiplier * 10f;
+
+            if (!isPaused)
+            {
+                racetrackProgressDistance += speedUnitsPerSec * Time.deltaTime;
+                if (racetrackProgressDistance >= loopPerimeter)
+                {
+                    racetrackProgressDistance -= loopPerimeter;
+                }
+            }
+
+            Vector3 center = GetVorCenterPosition();
+            float midBearing = activeSectorIndex * 90f + 45f;
+            Vector3 patternCenter = GetPointFromBearing(center, midBearing, radiusWorldUnits * 0.55f, flightY);
+
+            // Forward direction strictly horizontal with 0 vertical drift
+            Vector3 fwdPt = GetPointFromBearing(center, midBearing + 5f, radiusWorldUnits * 0.55f, flightY);
+            Vector3 fwdDir = fwdPt - patternCenter;
+            fwdDir.y = 0f;
+            fwdDir = fwdDir.normalized;
+
+            Vector3 rightDir = Vector3.Cross(Vector3.up, fwdDir);
+            rightDir.y = 0f;
+            rightDir = rightDir.normalized;
+
+            Vector3 planePos;
+            Vector3 tangentDir;
+            Vector3 toTurnCenter = Vector3.zero;
+            float currentBank = 0f;
+
+            float s = racetrackProgressDistance;
+            float halfTurn = Mathf.PI * r;
+
+            if (s < L)
+            {
+                // Leg 1: Inbound Straight (-L/2 to +L/2)
+                float u = (s / L) - 0.5f;
+                planePos = patternCenter + (fwdDir * (u * L)) - (rightDir * r);
+                tangentDir = fwdDir;
+                currentBank = 0f;
+            }
+            else if (s < L + halfTurn)
+            {
+                // Turn 1: 180° Right Turn at turn center (+L/2, 0)
+                float turnAngle = (s - L) / r;
+                Vector3 turnCenter = patternCenter + (fwdDir * (L * 0.5f));
+                turnCenter.y = flightY;
+                float ang = -Mathf.PI * 0.5f + turnAngle;
+                planePos = turnCenter + (rightDir * (r * Mathf.Sin(ang))) + (fwdDir * (r * Mathf.Cos(ang)));
+                tangentDir = (rightDir * Mathf.Cos(ang)) - (fwdDir * Mathf.Sin(ang));
+                toTurnCenter = (turnCenter - planePos);
+                currentBank = racetrackBankAngle;
+            }
+            else if (s < 2f * L + halfTurn)
+            {
+                // Leg 2: Outbound Straight (+L/2 to -L/2)
+                float u = ((s - L - halfTurn) / L);
+                planePos = patternCenter + (fwdDir * (L * 0.5f - u * L)) + (rightDir * r);
+                tangentDir = -fwdDir;
+                currentBank = 0f;
+            }
+            else
+            {
+                // Turn 2: 180° Right Turn at turn center (-L/2, 0)
+                float turnAngle = (s - 2f * L - halfTurn) / r;
+                Vector3 turnCenter = patternCenter - (fwdDir * (L * 0.5f));
+                turnCenter.y = flightY;
+                float ang = Mathf.PI * 0.5f + turnAngle;
+                planePos = turnCenter + (rightDir * (r * Mathf.Sin(ang))) + (fwdDir * (r * Mathf.Cos(ang)));
+                tangentDir = (rightDir * Mathf.Cos(ang)) - (fwdDir * Mathf.Sin(ang));
+                toTurnCenter = (turnCenter - planePos);
+                currentBank = racetrackBankAngle;
+            }
+
+            // Strictly lock aircraft altitude to flightY (zero vertical drift)
+            planePos.y = flightY;
+            aircraftSlide04.transform.position = planePos;
+
+            tangentDir.y = 0f;
+            if (tangentDir.sqrMagnitude > 0.001f)
+            {
+                tangentDir = tangentDir.normalized;
+                Vector3 upVector = Vector3.up;
+                if (Mathf.Abs(currentBank) > 0.01f && toTurnCenter.sqrMagnitude > 0.001f)
+                {
+                    toTurnCenter.y = 0f;
+                    toTurnCenter = toTurnCenter.normalized;
+                    float bankRad = currentBank * Mathf.Deg2Rad;
+                    upVector = (Vector3.up * Mathf.Cos(bankRad) + toTurnCenter * Mathf.Sin(bankRad)).normalized;
+                }
+
+                Quaternion flightLook = Quaternion.LookRotation(tangentDir, upVector);
+                aircraftSlide04.transform.rotation = flightLook * Quaternion.Euler(aircraftEulerOffset);
+            }
+        }
+
+        #endregion
+
+        #region Billboard LateUpdate
+
+        private void LateUpdate()
+        {
+            if (!isSlide04Active) return;
+
+            Camera cam = Camera.main;
+            if (cam == null) return;
+
+            if (statusBadge3D != null)
+            {
+                Vector3 dir = statusBadge3D.transform.position - cam.transform.position;
+                if (dir.sqrMagnitude > 0.001f)
+                {
+                    statusBadge3D.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
+                }
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                if (sectorVisuals[i] != null && sectorVisuals[i].sectorBadgeText != null)
+                {
+                    Vector3 dir = sectorVisuals[i].sectorBadgeText.transform.position - cam.transform.position;
+                    if (dir.sqrMagnitude > 0.001f)
+                    {
+                        sectorVisuals[i].sectorBadgeText.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
+                    }
+                }
+            }
+        }
+
+        #endregion
+
+        #region Camera Helper Methods
+
+        public Vector3 GetActiveTopViewPosition()
+        {
+            if (isOverviewMode)
+            {
+                return overviewTopPosition;
+            }
+
+            switch (activeSectorIndex)
+            {
+                case 0: return topViewPositionNE;
+                case 1: return topViewPositionSE;
+                case 2: return topViewPositionSW;
+                case 3: return topViewPositionNW;
+                default: return overviewTopPosition;
+            }
+        }
+
+        public Quaternion GetActiveTopViewRotation()
+        {
+            if (isOverviewMode)
+            {
+                if (useExactOverviewQuaternion)
+                {
+                    // Exact placement from Unity Editor JSON: {"x":0.5,"y":-0.5,"z":0.5,"w":0.5}
+                    return new Quaternion(0.5f, -0.5f, 0.5f, 0.5f);
+                }
+                return Quaternion.Euler(overviewTopEuler);
+            }
+
+            return Quaternion.Euler(GetActiveTopViewEuler());
+        }
+
+        public Vector3 GetActiveTopViewEuler()
+        {
+            if (isOverviewMode)
+            {
+                return overviewTopEuler;
+            }
+
+            switch (activeSectorIndex)
+            {
+                case 0: return topViewEulerNE;
+                case 1: return topViewEulerSE;
+                case 2: return topViewEulerSW;
+                case 3: return topViewEulerNW;
+                default: return overviewTopEuler;
+            }
+        }
+
+        public Vector3 GetActiveSideViewPosition()
+        {
+            switch (activeSectorIndex)
+            {
+                case 0: return sideViewPositionNE;
+                case 1: return sideViewPositionSE;
+                case 2: return sideViewPositionSW;
+                case 3: return sideViewPositionNW;
+                default: return sideViewPositionNE;
+            }
+        }
+
+        public Vector3 GetActiveSideViewEuler()
+        {
+            switch (activeSectorIndex)
+            {
+                case 0: return sideViewEulerNE;
+                case 1: return sideViewEulerSE;
+                case 2: return sideViewEulerSW;
+                case 3: return sideViewEulerNW;
+                default: return sideViewEulerNE;
+            }
+        }
+
+        #endregion
+    }
+}

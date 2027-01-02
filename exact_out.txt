@@ -1,0 +1,14 @@
+Assets\Project Files\Scripts\Actions\ApproachStepsAction.cs(124,21): warning CS0414: The field 'ApproachStepsAction.currentIndex' is assigned but its value is never used
+Assets\Project Files\Scripts\RuntimeComponents\CategoryMinimaValidator.cs(90,22): warning CS0414: The field 'CategoryMinimaValidator.controlsInitialized' is assigned but its value is never used
+Assets\Project Files\Scripts\ATPL\ATPL_ProceduralDioramaManager.cs(27,23): warning CS0414: The field 'ATPL_ProceduralDioramaManager.splineProgress' is assigned but its value is never used
+Assets\ProjectFiles\FlightPathRenderer.cs(75,36): warning CS0414: The field 'FlightPathRenderer.aircraftSpeed' is assigned but its value is never used
+Assets\Project Files\Scripts\Actions\ArrowDatumAction.cs(61,22): warning CS0414: The field 'ArrowDatumAction.arrowsShown' is assigned but its value is never used
+Assets\Scripts\Gyrocamerapan.cs(33,36): warning CS0414: The field 'GyroCameraPan.upLimit' is assigned but its value is never used
+Assets\Project Files\Scripts\ATPL\ATPL_ProceduralDioramaManager.cs(28,23): warning CS0414: The field 'ATPL_ProceduralDioramaManager.splineSpeed' is assigned but its value is never used
+Assets\Project Files\Scripts\ATPL\ATPL_AvionicsHUD.cs(26,40): warning CS0414: The field 'ATPL_AvionicsHUD.runwayInboundHeading' is assigned but its value is never used
+Assets\Scripts\TouchCameraPan.cs(32,34): warning CS0414: The field 'TouchCameraPan.mouseButton' is assigned but its value is never used
+Assets\Project Files\Scripts\Actions\ApproachStepsAction.cs(125,22): warning CS0414: The field 'ApproachStepsAction.busy' is assigned but its value is never used
+Assets\Scripts\Gyrocamerapan.cs(34,36): warning CS0414: The field 'GyroCameraPan.downLimit' is assigned but its value is never used
+Assets\Project Files\Scripts\ATPL\ATPL_ProceduralDioramaManager.cs(29,22): warning CS0414: The field 'ATPL_ProceduralDioramaManager.followSpline' is assigned but its value is never used
+Assets\Slide01ApproachController.cs(106,35): warning CS0414: The field 'Slide01ApproachController.allowInterrupting' is assigned but its value is never used
+Assets\SequentialPathSetController.cs(203,35): warning CS0414: The field 'SequentialPathSetController.hidePreviousSetOnNextClick' is assigned but its value is never used

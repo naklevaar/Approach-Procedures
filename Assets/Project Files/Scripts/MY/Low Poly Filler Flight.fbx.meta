@@ -1,0 +1,466 @@
+fileFormatVersion: 2
+guid: c4e6201f4c3364944b0a0ab09f4f758e
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Door NLG(A320)
+    second: {fileID: 2100000, guid: 135f1de80de5ad44fb2436785fa6b4c3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Doors
+    second: {fileID: 2100000, guid: f299a4e5956cfc34bba6746f47c4b966, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fairing
+    second: {fileID: 2100000, guid: df07cd9bede8a1d468069ebf9f3565ab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fin_
+    second: {fileID: 2100000, guid: 4aad43e3fb6d6d84e89ee02061a3c1ac, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Front body
+    second: {fileID: 2100000, guid: f89cc3c9a177bb14c88618d78b9ee261, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Glass
+    second: {fileID: 2100000, guid: 29c7f1797ba5a854b862c4d6aefd02b5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Last Body
+    second: {fileID: 2100000, guid: d51203a0f2d0d9548a447c2eaf685795, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MLG Wheels
+    second: {fileID: 2100000, guid: e78a0650247a0bd42a2cd09e32002c83, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal
+    second: {fileID: 2100000, guid: 5e08efbeb06775341bf1786ee7d86f2d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Midbody
+    second: {fileID: 2100000, guid: 3fb0c512eb9021740a408fd4057e8ee1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NLG Lights
+    second: {fileID: 2100000, guid: bd7594b8a0f56a24c993b645d9cc968e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NLG Set 1
+    second: {fileID: 2100000, guid: 8d4d0dbf143d13043af7e4657834fbab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NLG Set 2
+    second: {fileID: 2100000, guid: 4f2a47ae35d76c9498e9c39a7e120268, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Silver
+    second: {fileID: 2100000, guid: edf8051507c97d649a2042bf33c09955, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tyre
+    second: {fileID: 2100000, guid: d494d70854f628a4b8c9612200aa1405, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: White Body MLG
+    second: {fileID: 2100000, guid: 3b5ecda40c76d3d40aa1f5e4b46d15a1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Wings_1
+    second: {fileID: 2100000, guid: b613ad2236ad6fd4590ee8056d5c8dc9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Wings_2
+    second: {fileID: 2100000, guid: c54380c1278527146ad06bd111b7e2cb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: rear Wing
+    second: {fileID: 2100000, guid: e929145905dd32f4cbc47e97de027049, type: 2}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 2nd_texture_assembledfbx_faring_AlbedoTransparency
+    second: {fileID: 2800000, guid: 7a73c5fbc7049e448ad3f7eaa37a78f3, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 2nd_texture_assembledfbx_faring_MetallicSmoothness
+    second: {fileID: 2800000, guid: 1943d8b338db44c448517831d7af84b8, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 2nd_texture_assembledfbx_faring_Normal
+    second: {fileID: 2800000, guid: 951ccc309979c51438bb772cb968faf3, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 2nd_texture_assembledfbx_front_body_AlbedoTransparency
+    second: {fileID: 2800000, guid: 764b9e2f91571d74fa75e8f5fb3bdb5b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 2nd_texture_assembledfbx_front_body_MetallicSmoothness
+    second: {fileID: 2800000, guid: c116395c80175784b8de1e278c93c901, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 2nd_texture_assembledfbx_front_body_Normal
+    second: {fileID: 2800000, guid: 7685273c5da036f4bb9b6a17e513280a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 2nd_texture_assembledfbx_last_body_AlbedoTransparency
+    second: {fileID: 2800000, guid: 2c9cf44c83aa5f848b9b04d1eb32e0c0, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 2nd_texture_assembledfbx_last_body_MetallicSmoothness
+    second: {fileID: 2800000, guid: 63d4efd11c48ea84e855aa55e84cd0d9, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 2nd_texture_assembledfbx_last_body_Normal
+    second: {fileID: 2800000, guid: bb4d58a3c89a192458c3e3fc70d4b5d2, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 2nd_texture_assembledfbx_mid_body_AlbedoTransparency
+    second: {fileID: 2800000, guid: 37e9c62111a062343b4176c44b34ba37, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 2nd_texture_assembledfbx_mid_body_MetallicSmoothness
+    second: {fileID: 2800000, guid: 9011dd8b35c97b644b969f0a29168100, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 2nd_texture_assembledfbx_mid_body_Normal
+    second: {fileID: 2800000, guid: 3926ebdac82ba58438aa84e29f1f41e6, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 2nd_texture_assembledfbx_wing_1_AlbedoTransparency
+    second: {fileID: 2800000, guid: 75270d74c5cadb54db7dfd9d41620cda, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 2nd_texture_assembledfbx_wing_1_MetallicSmoothness
+    second: {fileID: 2800000, guid: cf734ed9c4dc9c841adef280d957300c, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 2nd_texture_assembledfbx_wing_1_Normal
+    second: {fileID: 2800000, guid: e893272611b4d81499293b8ad11e3663, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: A320 Airframe assembled complete_doors_AlbedoTransparency
+    second: {fileID: 2800000, guid: 8f0e6d4b87b23ff45b6cbc325bc26af9, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: A320 Airframe assembled complete_doors_MetallicSmoothness
+    second: {fileID: 2800000, guid: 3dc9080d3e95417469c7d73964dbad3c, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: A320 Airframe assembled complete_doors_Normal
+    second: {fileID: 2800000, guid: e104e8689fe3cb043872c1df7726946f, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: A320 Airframe assembled complete_fin_AlbedoTransparency
+    second: {fileID: 2800000, guid: ad22948578cea4441b08675bcbada24d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: A320 Airframe assembled complete_fin_MetallicSmoothness
+    second: {fileID: 2800000, guid: 542a4eedf9b6ef849b36ab2f2b7b21c4, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: A320 Airframe assembled complete_fin_Normal
+    second: {fileID: 2800000, guid: c11bb786b6791d841821192b83f96ae9, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: A320 Airframe assembled complete_rear_winginside_AlbedoTransparency
+    second: {fileID: 2800000, guid: 4f8961d88989296408bee02f50baab99, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: A320 Airframe assembled complete_rear_winginside_MetallicSmoothness
+    second: {fileID: 2800000, guid: 05bd38c4c98086349a2d71b2da253a57, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: A320 Airframe assembled complete_rear_winginside_Normal
+    second: {fileID: 2800000, guid: 874cf6dd674285147a8baa4cf7ae30be, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: A320 Airframe assembled complete_wing_2_AlbedoTransparency
+    second: {fileID: 2800000, guid: 3a11d6c3bbc5dc84e9be563fff31a9a6, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: A320 Airframe assembled complete_wing_2_MetallicSmoothness
+    second: {fileID: 2800000, guid: dbb9c1f97ff09c94c990b09846c99a73, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: A320 Airframe assembled complete_wing_2_Normal
+    second: {fileID: 2800000, guid: df6d0a378e0dac146afb3e6472bae6bc, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Landing Gear(A320) Model Correction 1(Texturing)_Door NLG(A320)_AlbedoTransparency
+    second: {fileID: 2800000, guid: ca9ead153e6ecf24eb91367b5d2c32e0, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Landing Gear(A320) Model Correction 1(Texturing)_Door NLG(A320)_MetallicSmoothness
+    second: {fileID: 2800000, guid: 8b292668113a1444583e6e4c62bb82c8, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Landing Gear(A320) Model Correction 1(Texturing)_Door NLG(A320)_Normal
+    second: {fileID: 2800000, guid: b8e57230924f75040b0e80f26fd46258, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Landing Gear(A320) Model Correction 1(Texturing)_NLG Lights_AlbedoTransparency
+    second: {fileID: 2800000, guid: c19133bee172e5b4bbd7b0bc1dcb2d66, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Landing Gear(A320) Model Correction 1(Texturing)_NLG Lights_Emission
+    second: {fileID: 2800000, guid: cfc1f9b716d179342902598c9b9e749d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Landing Gear(A320) Model Correction 1(Texturing)_NLG Lights_MetallicSmoothness
+    second: {fileID: 2800000, guid: f94db031ec6de514d959a18cce73fb13, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Landing Gear(A320) Model Correction 1(Texturing)_NLG Lights_Normal
+    second: {fileID: 2800000, guid: 39a3c9251fff3fb47b3fb327f196ddee, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Landing Gear(A320) Model Correction 1(Texturing)_NLG Tire_AlbedoTransparency
+    second: {fileID: 2800000, guid: 35aaf95fae08b9c489c0b29d20dcfbd7, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Landing Gear(A320) Model Correction 1(Texturing)_NLG Tire_MetallicSmoothness
+    second: {fileID: 2800000, guid: f20bfa12fefd1e848b85f1cca973a570, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Landing Gear(A320) Model Correction 1(Texturing)_NLG Tire_Normal
+    second: {fileID: 2800000, guid: f91b5a35777197249bab5954df11b803, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Landing Gear(A320) Model Correction 1(Texturing)_Nose Landing Gear(NLG
+        Set 1) _AlbedoTransparency
+    second: {fileID: 2800000, guid: 604080feff7558444a275ba90d57d74f, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Landing Gear(A320) Model Correction 1(Texturing)_Nose Landing Gear(NLG
+        Set 1) _MetallicSmoothness
+    second: {fileID: 2800000, guid: 7c6f4b2afb28d224c8239e3006abf48f, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Landing Gear(A320) Model Correction 1(Texturing)_Nose Landing Gear(NLG
+        Set 1) _Normal
+    second: {fileID: 2800000, guid: 076fc7762ddee3048adc8d1c852c484a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Landing Gear(A320) Model Correction 1(Texturing)_Nose Landing Gear(NLG
+        Set 2)_AlbedoTransparency
+    second: {fileID: 2800000, guid: 1a935ff2dc8e4204e942cd12b4d23fa1, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Landing Gear(A320) Model Correction 1(Texturing)_Nose Landing Gear(NLG
+        Set 2)_MetallicSmoothness
+    second: {fileID: 2800000, guid: 99d8caddccbd11e41a23630daa12d750, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Landing Gear(A320) Model Correction 1(Texturing)_Nose Landing Gear(NLG
+        Set 2)_Normal
+    second: {fileID: 2800000, guid: 38bd608060f113042b323cf564b6267a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: White body_AlbedoTransparency
+    second: {fileID: 2800000, guid: 3ed394d339ecced40acf6d28f3796ed1, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: White body_MetallicSmoothness
+    second: {fileID: 2800000, guid: 25400de19b6876647b37e530a501f07f, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: White body_Normal
+    second: {fileID: 2800000, guid: 3297c87608bc6cf4ca2a57ec6f14caf7, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: airplane_frame_6_metal_AlbedoTransparency
+    second: {fileID: 2800000, guid: abc279edb92493e4fbdfd9034d10e5a3, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: airplane_frame_6_metal_MetallicSmoothness
+    second: {fileID: 2800000, guid: 8b35a7e058bcfcf42af217e85a9d16dc, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: airplane_frame_6_metal_Normal
+    second: {fileID: 2800000, guid: dcef0e0f754c8644ca9952ec761b8050, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: main landing gear15_wheel parts_1_AlbedoTransparency
+    second: {fileID: 2800000, guid: 443f0be861269d84eb056d87a2ceb9a1, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: main landing gear15_wheel parts_1_Normal
+    second: {fileID: 2800000, guid: 80a6c5171dfd7ce4dabf450441ba0bfc, type: 3}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

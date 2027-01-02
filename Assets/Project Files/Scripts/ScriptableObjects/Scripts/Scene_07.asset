@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e235a2ff50b01c40845edbf94908872, type: 3}
+  m_Name: Scene_07
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialFramework.Data.SlideDefinition
+  slideId: Slide_007
+  previousSlide: {fileID: 11400000, guid: 640a299a41cb6a1468f420efc3776b42, type: 2}
+  nextSlide: {fileID: 11400000, guid: 21e150bb0c5392049ac3445337ad593e, type: 2}
+  panelsToEnable:
+  - Low Poly Filler Flight_13
+  - Mountain_1 (8)
+  - Slide09_Progress_text
+  - CAT2 Runway-2
+  panelsToDisable:
+  - Slide_06
+  - Directional Light
+  - Sphere_6
+  - Line_start
+  - RVR_Trigger_2
+  - Main_Cockpit
+  - RVR_line_drawe
+  - RVR_label
+  - pri_sec
+  defaultInstruction: 
+  nextButtonRule: 0
+  baselineStateOverrides: []
+  actions:
+  - rid: 6995616687574483016
+  - rid: 6995616687574483019
+  references:
+    version: 2
+    RefIds:
+    - rid: 6995616687574483016
+      type: {class: CameraAction, ns: TutorialFramework.Actions, asm: Assembly-CSharp}
+      data:
+        waitForCompletion: 1
+        trackingMode: 1
+        targetObjectId: 
+        targetCenterOffset: {x: 0, y: 0.25, z: 0}
+        autoCalculateOffset: 1
+        customFollowOffset: {x: 0, y: 0, z: 0}
+        trackingSmoothSpeed: 5
+        fieldOfView: 60
+        freezeYRotation: 1
+        freezeXRotation: 0
+        freezeZRotation: 0
+        freezeYPosition: 0
+        cameraAnchorId: 
+        targetPosition: {x: 575.5, y: 98.1, z: -1812.5}
+        targetRotation: {x: 18.574045, y: -0, z: -0}
+        duration: 1.2
+        easeType: 10
+        enableFreeLook: 0
+        objectsToEnable: []
+        objectsToDisable: []
+        objectsToEnableOnComplete: []
+        objectsToDisableOnComplete: []
+        freeLookSensitivity: 0.15
+        freeLookSmoothSpeed: 8
+        freeLookMinX: -60
+        freeLookMaxX: 60
+        freeLookMinY: -90
+        freeLookMaxY: 90
+    - rid: 6995616687574483019
+      type: {class: HotspotPanelAction, ns: TutorialFramework.Actions, asm: Assembly-CSharp}
+      data:
+        waitForCompletion: 1
+        hotspots:
+        - hotspotId: Runway_collider
+          panelId: Approach_correct_label
+          rewardId: 
+        - hotspotId: Runway_touchdown_colliders
+          panelId: Runway_edge_correct_label
+          rewardId: 
+        - hotspotId: PAPI_collider
+          panelId: PAPI_correct_label
+          rewardId: 
+        - hotspotId: Touchdown_collider
+          panelId: Touchdown_correct_label
+          rewardId: 
+        - hotspotId: Green_collider
+          panelId: Green_correct_label
+          rewardId: 
+        panelDuration: 3
+        cooldownAfterPanel: 0.35
+        progressTextId: Text (TMP) (1)_progress
+        progressFormat: '{0} / {1} '
+        instructionText: Tap each visual reference on the runway.
+        objectsToEnableOnSuccess: []
+        objectsToDisableOnSuccess: []

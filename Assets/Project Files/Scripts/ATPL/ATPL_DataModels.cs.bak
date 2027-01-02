@@ -1,0 +1,675 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ATPL.Core
+{
+    public enum ATPLCameraView
+    {
+        Cockpit,
+        SideProfile,
+        TopRadar,
+        Custom,
+        Intro
+    }
+
+    public enum PilotRank
+    {
+        CadetFO,
+        SeniorFO,
+        LineCaptain,
+        TRECheckAirman
+    }
+
+    [Serializable]
+    public class ATPLQuizData
+    {
+        [TextArea(2, 4)] public string question;
+        public string[] options;
+        public int correctIndex;
+        [TextArea(2, 4)] public string explanation;
+    }
+
+    [Serializable]
+    public class ATPLCrewRoles
+    {
+        public string pilotFlying;
+        public string pilotMonitoring;
+        public string atcRole;
+    }
+
+    [Serializable]
+    public class ATPLSceneData
+    {
+        public int id;
+        public string title;
+        public string subtitle;
+        public string figRef;
+        public string navMode;
+        public ATPLCameraView defaultCam;
+        [TextArea(3, 6)] public string theory;
+        [TextArea(3, 6)] public string voScript;
+        public ATPLCrewRoles crewRoles;
+        public ATPLQuizData quiz;
+
+        // Interactive Lab Controls configuration
+        public string labControlLabel1;
+        public float labMin1 = 0f;
+        public float labMax1 = 100f;
+        public float labDefault1 = 50f;
+        public string labUnit1 = "";
+
+        public string labControlLabel2;
+        public float labMin2 = 0f;
+        public float labMax2 = 100f;
+        public float labDefault2 = 50f;
+        public string labUnit2 = "";
+
+        public string formulaTemplate;
+    }
+
+    public static class ATPL_CurriculumDatabase
+    {
+        public static List<ATPLSceneData> GetScenes()
+        {
+            return new List<ATPLSceneData>
+            {
+                // SCENE 1
+                new ATPLSceneData
+                {
+                    id = 1,
+                    title = "Introduction & Problem Framing",
+                    subtitle = "Cockpit POV & Visibility Degradation",
+                    figRef = "Scene 1 • ICAO Doc 8168 PANS-OPS Visual vs IMC",
+                    navMode = "VISUAL / IMC",
+                    defaultCam = ATPLCameraView.Cockpit,
+                    theory = "Welcome to the flight deck. In clear VMC on a single runway, holding the centerline on a 3° sight picture is intuitive. Now add parallel runways, an unfamiliar international hub at dusk, and finally fog dropping visibility below 200 m. Your visual cues vanish, yet you must still guide the aircraft safely. That is why Instrument Approach Procedures exist: strict lateral and vertical guidance prevents terrain or runway confusion.",
+                    voScript = "Welcome to the flight deck. In clear VMC on a single runway, holding the centerline on a 3° sight picture is intuitive. Now add parallel runways, an unfamiliar international hub at dusk, and finally fog dropping visibility below 200 m. Your visual cues vanish, yet you must still guide the aircraft safely. That is why Instrument Approach Procedures exist: strict lateral and vertical guidance prevents terrain or runway confusion.",
+                    crewRoles = new ATPLCrewRoles
+                    {
+                        pilotFlying = "Hand-flies or monitors autopilot tracking localizer and glideslope. Eyes scanning flight instruments.",
+                        pilotMonitoring = "Calls 1,000 ft, 500 ft, 100 ft above minima, and verifies approach lighting visual acquisition.",
+                        atcRole = "Issues approach clearance, runway assignment (09L), and reports current RVR (Runway Visual Range)."
+                    },
+                    labControlLabel1 = "RVR Fog Visibility (Meters)",
+                    labMin1 = 75f,
+                    labMax1 = 5000f,
+                    labDefault1 = 200f,
+                    labUnit1 = " m",
+                    labControlLabel2 = "Approach Lighting Intensity",
+                    labMin2 = 0f,
+                    labMax2 = 100f,
+                    labDefault2 = 80f,
+                    labUnit2 = " %",
+                    formulaTemplate = "RVR = {val1}m | Lighting = {val2}% | Status: CAT IIIB Autoland",
+                    quiz = new ATPLQuizData
+                    {
+                        question = "What is the primary consideration dictating the design of all instrument approach and departure procedures in IMC?",
+                        options = new string[]
+                        {
+                            "Obstacle clearance and safe terrain separation along a defined track and descent profile",
+                            "Minimizing fuel burn during high-speed descents below 10,000 ft",
+                            "Allowing pilots to fly visually without cockpit instruments in fog"
+                        },
+                        correctIndex = 0,
+                        explanation = "Per ICAO Doc 8168 (PANS-OPS), because visual reference in IMC may be minimal or non-existent, obstacle clearance is the primary safety consideration."
+                    }
+                },
+
+                // SCENE 2
+                new ATPLSceneData
+                {
+                    id = 2,
+                    title = "Straight-In Approach",
+                    subtitle = "Straight-In (<=30°) vs Circling & DA/MDA",
+                    figRef = "Scene 2 • ICAO Straight-In Criteria & Minima Gates",
+                    navMode = "PA vs NPA",
+                    defaultCam = ATPLCameraView.SideProfile,
+                    theory = "Designers align the final approach with Runway 25R’s extended centerline whenever feasible. For a non-precision approach to be straight-in, the final track must remain within 30 degrees of the centerline; beyond that, you must fly a visual circling approach. Precision approaches terminate at Decision Altitude, where a momentary dip during a go-around is permitted. Non-precision approaches terminate at Minimum Descent Altitude—a strict hard floor.",
+                    voScript = "Designers align the final approach with Runway 25R’s extended centerline whenever feasible. For a non-precision approach to be straight-in, the final track must remain within 30 degrees of the centerline; beyond that, you must fly a visual circling approach. Precision approaches terminate at Decision Altitude, where a momentary dip during a go-around is permitted. Non-precision approaches terminate at Minimum Descent Altitude—a strict hard floor.",
+                    crewRoles = new ATPLCrewRoles
+                    {
+                        pilotFlying = "Maintains descent path; initiates go-around immediately if visual references are not established at DA/MDA.",
+                        pilotMonitoring = "Verifies altitude vs distance checks every 1 NM, calls 'DECIDE' at DA/DH or 'MINIMUMS' at MDA/MDH.",
+                        atcRole = "Monitors final approach separation and issues missed approach instructions if separation is compromised."
+                    },
+                    labControlLabel1 = "Track Offset Angle",
+                    labMin1 = 0f,
+                    labMax1 = 45f,
+                    labDefault1 = 15f,
+                    labUnit1 = " deg",
+                    labControlLabel2 = "Descent Path Angle",
+                    labMin2 = 2.5f,
+                    labMax2 = 4.0f,
+                    labDefault2 = 3.0f,
+                    labUnit2 = " deg",
+                    formulaTemplate = "Angle: {val1}° | Classification: {val1 <= 30 ? 'STRAIGHT-IN' : 'CIRCLING REQUIRED'} | Path: {val2}°",
+                    quiz = new ATPLQuizData
+                    {
+                        question = "What is the maximum angle between the final approach track and the extended runway centerline for a Non-Precision Approach to still be classified as 'Straight-In'?",
+                        options = new string[] { "15 degrees", "30 degrees", "45 degrees" },
+                        correctIndex = 1,
+                        explanation = "ICAO Doc 8168 Vol I states that for a non-precision approach to be regarded as straight-in, the angle between the final approach track and runway centerline must not exceed 30°."
+                    }
+                },
+
+                // SCENE 3
+                new ATPLSceneData
+                {
+                    id = 3,
+                    title = "Aircraft Speed Limits & Vat",
+                    subtitle = "ICAO Approach Categories A through E (Figure 8.1)",
+                    figRef = "Oxford ATPL Figure 8.1 • Aircraft Categories & Vat",
+                    navMode = "SPEED CAT A-E",
+                    defaultCam = ATPLCameraView.TopRadar,
+                    theory = "Turning radius expands with the square of true airspeed. Under ICAO Doc 8168, aeroplanes are categorized from A through E by Vat—indicated airspeed at the threshold, calculated as 1.3 times VS0 at maximum landing mass. Category A operates below 91 knots, while Category E spans 166 to 210 knots. Higher categories demand wider obstacle protection areas. Notice how increasing stall speed and cycling aircraft categories dynamically broadens our 3D protected airspace.",
+                    voScript = "Turning radius expands with the square of true airspeed. Under ICAO Doc 8168, aeroplanes are categorized from A through E by Vat—indicated airspeed at the threshold, calculated as 1.3 times VS0 at maximum landing mass. Category A operates below 91 knots, while Category E spans 166 to 210 knots. Higher categories demand wider obstacle protection areas. Notice how increasing stall speed and cycling aircraft categories dynamically broadens our 3D protected airspace.",
+                    crewRoles = new ATPLCrewRoles
+                    {
+                        pilotFlying = "Maintains Vat + wind additive (Vapp = Vat + 1/3 headwind component, min +5 kt).",
+                        pilotMonitoring = "Confirms landing weight, calculates Vref/Vat from FMS, cross-checks speed tape bug.",
+                        atcRole = "Spaces aircraft on final approach based on speed category and wake turbulence categories."
+                    },
+                    labControlLabel1 = "Vat Speed (Knots)",
+                    labMin1 = 80f,
+                    labMax1 = 180f,
+                    labDefault1 = 135f,
+                    labUnit1 = " kt",
+                    labControlLabel2 = "Bank Angle (Degrees)",
+                    labMin2 = 15f,
+                    labMax2 = 30f,
+                    labDefault2 = 25f,
+                    labUnit2 = " deg",
+                    formulaTemplate = "Vat = {val1} kt -> Category: {val1 < 91 ? 'CAT A' : val1 < 121 ? 'CAT B' : val1 < 141 ? 'CAT C' : val1 < 166 ? 'CAT D' : 'CAT E'} | Turn Radius: {R = (val1*0.5144)*(val1*0.5144)/(9.81*tan(val2))} m",
+                    quiz = new ATPLQuizData
+                    {
+                        question = "An aircraft has a reference stall speed in landing configuration (VSR0) of 108 kt at max landing mass. Using Vat = 1.23 * VSR0 (133 kt), which ICAO Approach Category does it belong to?",
+                        options = new string[] { "Category B (91-120 kt)", "Category C (121-140 kt)", "Category D (141-165 kt)" },
+                        correctIndex = 1,
+                        explanation = "Category C covers threshold speeds (Vat) from 121 kt to 140 kt. 133 kt falls squarely within Category C."
+                    }
+                },
+
+                // SCENE 4
+                new ATPLSceneData
+                {
+                    id = 4,
+                    title = "Sector Altitudes",
+                    subtitle = "Minimum Sector Altitudes & Terminal Arrival Altitudes",
+                    figRef = "Oxford ATPL Figure 8.3 & 8.4 • MSA 25 NM Sectors",
+                    navMode = "CRT RADAR MSA",
+                    defaultCam = ATPLCameraView.TopRadar,
+                    theory = "The Minimum Sector Altitude covers a 25-nautical-mile radius around the navigation facility, plus a 5-mile buffer, divided into quadrants. At or above MSA, you are guaranteed at least 1,000 feet of obstacle clearance, or 2,000 feet in mountainous terrain. On modern RNAV arrivals, Terminal Arrival Altitudes replace the MSA around the Initial and Intermediate Fixes. Inspect the terrain clearance across all four sectors and compare them with the PBN TAA boundaries.",
+                    voScript = "The Minimum Sector Altitude covers a 25-nautical-mile radius around the navigation facility, plus a 5-mile buffer, divided into quadrants. At or above MSA, you are guaranteed at least 1,000 feet of obstacle clearance, or 2,000 feet in mountainous terrain. On modern RNAV arrivals, Terminal Arrival Altitudes replace the MSA around the Initial and Intermediate Fixes. Inspect the terrain clearance across all four sectors and compare them with the PBN TAA boundaries.",
+                    crewRoles = new ATPLCrewRoles
+                    {
+                        pilotFlying = "Never descends below published sector MSA until established on an authorized arrival or approach segment.",
+                        pilotMonitoring = "Verifies radar altimeter, checks sector boundaries when turning across quadrants, calls MSA cross-checks.",
+                        atcRole = "Provides minimum radar vectoring altitudes (MRVA), which may be lower than MSA due to radar terrain surveillance."
+                    },
+                    labControlLabel1 = "Peak Mountain Height (FT)",
+                    labMin1 = 1000f,
+                    labMax1 = 8000f,
+                    labDefault1 = 3450f,
+                    labUnit1 = " ft",
+                    labControlLabel2 = "Terrain Buffer (MOC)",
+                    labMin2 = 1000f,
+                    labMax2 = 2000f,
+                    labDefault2 = 1000f,
+                    labUnit2 = " ft",
+                    formulaTemplate = "Highest Peak: {val1} ft + MOC {val2} ft -> Rounded MSA = {ceil((val1+val2)/100)*100} ft MSL",
+                    quiz = new ATPLQuizData
+                    {
+                        question = "What Minimum Obstacle Clearance (MOC) and radius does a standard Minimum Sector Altitude (MSA) provide over non-mountainous terrain?",
+                        options = new string[] { "500 ft within 15 NM", "1,000 ft within 25 NM", "1,500 ft within 50 NM" },
+                        correctIndex = 1,
+                        explanation = "Per ICAO Doc 8168, a standard MSA provides at least 1,000 ft (300 m) of obstacle clearance within a 25 NM radius of the navigation facility."
+                    }
+                },
+
+                // SCENE 5
+                new ATPLSceneData
+                {
+                    id = 5,
+                    title = "ILS & Precision vs Non-Precision Rules",
+                    subtitle = "Instrument Landing System, Localizer & Glideslope",
+                    figRef = "Scene 5 • Localizer, Glideslope & GS-Out Failure Downgrade",
+                    navMode = "ILS / LOC ONLY",
+                    defaultCam = ATPLCameraView.Cockpit,
+                    theory = "A precision approach to Runway 25R provides synchronized lateral and vertical electronic guidance. The localizer gives full-scale deflection at plus or minus 2.5 degrees; the glideslope provides a nominal 3-degree descent path at plus or minus 0.7 degrees full scale. If the glideslope fails, the red warning flag drops on the HSI, immediately downgrading your approach to a localizer-only non-precision procedure with a higher published MDA. Watch how the HSI needles respond, and observe the downgrade when glideslope failure is triggered.",
+                    voScript = "A precision approach to Runway 25R provides synchronized lateral and vertical electronic guidance. The localizer gives full-scale deflection at plus or minus 2.5 degrees; the glideslope provides a nominal 3-degree descent path at plus or minus 0.7 degrees full scale. If the glideslope fails, the red warning flag drops on the HSI, immediately downgrading your approach to a localizer-only non-precision procedure with a higher published MDA. Watch how the HSI needles respond, and observe the downgrade when glideslope failure is triggered.",
+                    crewRoles = new ATPLCrewRoles
+                    {
+                        pilotFlying = "Tracks raw data LOC and GS needles, follows flight director bars.",
+                        pilotMonitoring = "Monitors flags on PFD/ND, calls 'GLIDESLOPE' if deflection exceeds 1 dot, calls 'LOCALIZER' if > 1 dot.",
+                        atcRole = "Advises pilots immediately if glideslope radiates outside tolerances or switches to backup antenna."
+                    },
+                    labControlLabel1 = "LOC Deflection Dots",
+                    labMin1 = -2.5f,
+                    labMax1 = 2.5f,
+                    labDefault1 = 0f,
+                    labUnit1 = " dots",
+                    labControlLabel2 = "GS Deflection Dots",
+                    labMin2 = -2.0f,
+                    labMax2 = 2.0f,
+                    labDefault2 = 0f,
+                    labUnit2 = " dots",
+                    formulaTemplate = "LOC: {val1} dots | GS: {val2} dots | Mode: FULL ILS CAT I",
+                    quiz = new ATPLQuizData
+                    {
+                        question = "What happens if the ILS Glide Path (Glideslope) becomes inoperative during an ILS approach?",
+                        options = new string[]
+                        {
+                            "The approach immediately downgrades to a Non-Precision Localizer-only (LOC) approach with a higher MDA",
+                            "The flight can continue to the original CAT I Decision Altitude using barometric altimeter alone",
+                            "The approach classification changes automatically to an RNAV RNP approach"
+                        },
+                        correctIndex = 0,
+                        explanation = "Without vertical ILS guidance, the approach ceases to be a precision approach and becomes a non-precision LOC-only approach with higher minima (MDA/MDH)."
+                    }
+                },
+
+                // SCENE 6
+                new ATPLSceneData
+                {
+                    id = 6,
+                    title = "Precision Approach Categories",
+                    subtitle = "Minima, Approach Lights & Decision Heights",
+                    figRef = "Oxford ATPL Figure 8.5 • CAT I, CAT II, CAT IIIA/B/C",
+                    navMode = "CAT I - IIIC",
+                    defaultCam = ATPLCameraView.Cockpit,
+                    theory = "Precision approach minima define operational limits on Runway 25R. CAT I requires a 200-foot Decision Height and 550 metres RVR. CAT II lowers DH to 100 feet and RVR to 300 metres, requiring three consecutive lights with a lateral element. CAT IIIA drops below 100 feet DH with 200 metres RVR, while CAT IIIB permits DH below 50 feet and 75 metres RVR. CAT IIIC has no DH or RVR limits, relying on fail-operational autoland. Step down through the categories to see how lowering minima mandates increasingly advanced runway lighting.",
+                    voScript = "Precision approach minima define operational limits on Runway 25R. CAT I requires a 200-foot Decision Height and 550 metres RVR. CAT II lowers DH to 100 feet and RVR to 300 metres, requiring three consecutive lights with a lateral element. CAT IIIA drops below 100 feet DH with 200 metres RVR, while CAT IIIB permits DH below 50 feet and 75 metres RVR. CAT IIIC has no DH or RVR limits, relying on fail-operational autoland. Step down through the categories to see how lowering minima mandates increasingly advanced runway lighting.",
+                    crewRoles = new ATPLCrewRoles
+                    {
+                        pilotFlying = "Monitors autoland roll-out guidance and thrust levers; hands on throttles ready for immediate go-around.",
+                        pilotMonitoring = "Eyes looking outside below 200 ft to call 'CONTACT' on approach lights or runway threshold.",
+                        atcRole = "Enforces Low Visibility Procedures (LVP), protecting ILS sensitive and critical areas on taxiways."
+                    },
+                    labControlLabel1 = "Decision Height (DH)",
+                    labMin1 = 0f,
+                    labMax1 = 200f,
+                    labDefault1 = 100f,
+                    labUnit1 = " ft",
+                    labControlLabel2 = "Runway Visual Range (RVR)",
+                    labMin2 = 75f,
+                    labMax2 = 1000f,
+                    labDefault2 = 350f,
+                    labUnit2 = " m",
+                    formulaTemplate = "DH: {val1} ft | RVR: {val2} m -> Category: {val1 >= 200 ? 'CAT I' : val1 >= 100 ? 'CAT II' : val2 >= 175 ? 'CAT IIIA' : 'CAT IIIB'}",
+                    quiz = new ATPLQuizData
+                    {
+                        question = "Which Precision Approach Category applies when Decision Height is lower than 50 ft (or No DH) and Runway Visual Range (RVR) is at least 75 m?",
+                        options = new string[] { "Category II", "Category IIIA", "Category IIIB" },
+                        correctIndex = 2,
+                        explanation = "Per ICAO Annex 6 and Doc 8168, Category IIIB operations feature a DH below 50 ft (or no DH) and an RVR down to 75 m."
+                    }
+                },
+
+                // SCENE 7
+                new ATPLSceneData
+                {
+                    id = 7,
+                    title = "VOR & Circling Approaches",
+                    subtitle = "Visual Manoeuvring & Protected Circling Airspace",
+                    figRef = "Oxford ATPL Figure 8.21 • Circling Approach VM(C) Geometry",
+                    navMode = "VOR / VM(C)",
+                    defaultCam = ATPLCameraView.TopRadar,
+                    theory = "Surface wind 270 at 22 knots creates a hazardous tailwind on Runway 07L, where our VOR approach is aligned. Under ICAO rules, we fly the VOR to the circling MDA, then break off and manoeuvre visually within protected circling airspace to land on Runway 25R. Because the northern ridge is a prohibited sector, our visual circuit must be flown south. If visual reference is ever lost, execute an immediate climbing turn toward Runway 25R. Follow the flight path to contrast the unsafe tailwind approach with the visual circle south.",
+                    voScript = "Surface wind 270 at 22 knots creates a hazardous tailwind on Runway 07L, where our VOR approach is aligned. Under ICAO rules, we fly the VOR to the circling MDA, then break off and manoeuvre visually within protected circling airspace to land on Runway 25R. Because the northern ridge is a prohibited sector, our visual circuit must be flown south. If visual reference is ever lost, execute an immediate climbing turn toward Runway 25R. Follow the flight path to contrast the unsafe tailwind approach with the visual circle south.",
+                    crewRoles = new ATPLCrewRoles
+                    {
+                        pilotFlying = "Manoeuvres visually within protected boundary; maintains MDA until aligned with landing runway.",
+                        pilotMonitoring = "Continuously cross-checks altitude and distance from thresholds; calls immediate go-around if runway contact is lost.",
+                        atcRole = "Issues circling clearance ('Cleared VOR Runway 09, Circle to Runway 27')."
+                    },
+                    labControlLabel1 = "Circling Radius (Cat C)",
+                    labMin1 = 2.0f,
+                    labMax1 = 6.0f,
+                    labDefault1 = 4.2f,
+                    labUnit1 = " NM",
+                    labControlLabel2 = "Circling MDA Floor",
+                    labMin2 = 400f,
+                    labMax2 = 1200f,
+                    labDefault2 = 680f,
+                    labUnit2 = " ft",
+                    formulaTemplate = "Category C Circling: Protected Radius = {val1} NM | MDA = {val2} ft AGL",
+                    quiz = new ATPLQuizData
+                    {
+                        question = "If visual reference is lost while executing a circling approach to land, what initial action must the pilot take?",
+                        options = new string[]
+                        {
+                            "Descend immediately to establish ground contact below cloud base",
+                            "Initiate an immediate climbing turn toward the landing runway and join the published missed approach",
+                            "Turn immediately 90 degrees away from the airport toward open water"
+                        },
+                        correctIndex = 1,
+                        explanation = "ICAO Doc 8168 states that if visual reference is lost during circling, the pilot must make an initial climbing turn toward the landing runway to remain within protected airspace before tracking the published missed approach."
+                    }
+                },
+
+                // SCENE 8
+                new ATPLSceneData
+                {
+                    id = 8,
+                    title = "Procedural Rules & Limitations",
+                    subtitle = "Descent Gradients & The 1,000 ft Approach Ban",
+                    figRef = "Oxford ATPL 8.11 & 8.12 • Approach Ban & Descent Limits",
+                    navMode = "1000 FT BAN",
+                    defaultCam = ATPLCameraView.SideProfile,
+                    theory = "An IFR flight must complete the published approach unless cleared for a visual approach—requiring visual reference to terrain and RVR of at least 800 metres—or radar vectored. Under the Approach Ban on Runway 25R, if reported RVR drops below our 550-metre minima while above 1,000 feet aerodrome level, passing that gate is legally forbidden. If already below 1,000 feet when the weather drops, you may continue to DA/H. Test different altitudes against reported RVR to see when the ban activates.",
+                    voScript = "An IFR flight must complete the published approach unless cleared for a visual approach—requiring visual reference to terrain and RVR of at least 800 metres—or radar vectored. Under the Approach Ban on Runway 25R, if reported RVR drops below our 550-metre minima while above 1,000 feet aerodrome level, passing that gate is legally forbidden. If already below 1,000 feet when the weather drops, you may continue to DA/H. Test different altitudes against reported RVR to see when the ban activates.",
+                    crewRoles = new ATPLCrewRoles
+                    {
+                        pilotFlying = "Monitors 1,000 ft gate; executes missed approach if ban criteria are triggered.",
+                        pilotMonitoring = "Calculates requirement vs reported RVR; calls 'APPROACH BAN - GO AROUND' or 'CONTINUE'.",
+                        atcRole = "Transmits rapid RVR changes at touchdown, midpoint, and stop end sensors."
+                    },
+                    labControlLabel1 = "Aircraft Altitude (AAL)",
+                    labMin1 = 200f,
+                    labMax1 = 2500f,
+                    labDefault1 = 1200f,
+                    labUnit1 = " ft",
+                    labControlLabel2 = "Reported RVR",
+                    labMin2 = 200f,
+                    labMax2 = 1200f,
+                    labDefault2 = 450f,
+                    labUnit2 = " m",
+                    formulaTemplate = "Alt: {val1} ft | RVR: {val2} m (Min: 550m) -> Status: {val1 > 1000 && val2 < 550 ? 'APPROACH BAN AT 1000 FT' : 'LEGAL TO PROCEED'}",
+                    quiz = new ATPLQuizData
+                    {
+                        question = "Under standard Approach Ban regulations, if reported RVR is below published minima, where is the legal cut-off point beyond which the approach cannot be continued?",
+                        options = new string[]
+                        {
+                            "1,000 ft above aerodrome level (or final approach fix)",
+                            "At the runway threshold",
+                            "At 10,000 ft MSL during transition"
+                        },
+                        correctIndex = 0,
+                        explanation = "Per ICAO Doc 8168 and EASA rules, the approach ban takes effect at 1,000 ft AAL (or outer marker/FAF). If RVR is below minima at this point, you cannot continue."
+                    }
+                },
+
+                // SCENE 9
+                new ATPLSceneData
+                {
+                    id = 9,
+                    title = "Procedure Design & Characteristics",
+                    subtitle = "Primary vs Secondary Areas & Obstacle Clearance",
+                    figRef = "Oxford ATPL Figure 8.9 • Primary & Secondary MOC Taper",
+                    navMode = "MOC TAPER",
+                    defaultCam = ATPLCameraView.SideProfile,
+                    theory = "Every instrument approach segment is divided laterally. The central Primary Area, 50 percent of the total width, guarantees 100 percent of minimum obstacle clearance. The two Secondary Areas, 25 percent on each side, taper that clearance linearly from 100 percent at the inner boundary down to zero at the outer corridor edge. Slide along the corridor cross-section to observe how obstacles penetrating the secondary area are evaluated against this linear clearance slope.",
+                    voScript = "Every instrument approach segment is divided laterally. The central Primary Area, 50 percent of the total width, guarantees 100 percent of minimum obstacle clearance. The two Secondary Areas, 25 percent on each side, taper that clearance linearly from 100 percent at the inner boundary down to zero at the outer corridor edge. Slide along the corridor cross-section to observe how obstacles penetrating the secondary area are evaluated against this linear clearance slope.",
+                    crewRoles = new ATPLCrewRoles
+                    {
+                        pilotFlying = "Keeps navigation needles centered within primary area half-scale deflection.",
+                        pilotMonitoring = "Monitors cross-track error (XTK) on FMS, alerting PF if cross-track exceeds 0.2 NM.",
+                        atcRole = "Monitors radar flight path adherence and warns aircraft deviating toward secondary borders."
+                    },
+                    labControlLabel1 = "Cross-Track Offset",
+                    labMin1 = 0f,
+                    labMax1 = 4.0f,
+                    labDefault1 = 1.2f,
+                    labUnit1 = " NM",
+                    labControlLabel2 = "Primary Area Half-Width",
+                    labMin2 = 1.0f,
+                    labMax2 = 3.0f,
+                    labDefault2 = 1.5f,
+                    labUnit2 = " NM",
+                    formulaTemplate = "Offset: {val1} NM -> Zone: {val1 <= val2 ? 'PRIMARY (100% MOC)' : 'SECONDARY (MOC TAPERING)'}",
+                    quiz = new ATPLQuizData
+                    {
+                        question = "What is the Minimum Obstacle Clearance (MOC) provided at the OUTER edge of the Secondary Area of an instrument approach segment?",
+                        options = new string[] { "Full MOC (same as primary)", "Half (50%) of primary MOC", "Zero (0 ft)" },
+                        correctIndex = 2,
+                        explanation = "Per ICAO Doc 8168, MOC reduces linearly across the secondary area from full primary MOC at the inner boundary down to zero at the outer edge."
+                    }
+                },
+
+                // SCENE 10 (STAR)
+                new ATPLSceneData
+                {
+                    id = 10,
+                    title = "Standard Terminal Arrival",
+                    subtitle = "Routing from En-Route to Initial Approach Fix",
+                    figRef = "Oxford ATPL Figure 8.7 • STAR Altitude & Speed Gates",
+                    navMode = "STAR FIG 8.7",
+                    defaultCam = ATPLCameraView.TopRadar,
+                    theory = "A Standard Terminal Arrival links high-altitude en-route airways to the Initial Approach Fix, streamlining traffic and enforcing published speed and altitude restrictions. Here the arrival connects airway LOREL at Flight Level 180 through step-downs at BEXIL and KOPOR, descending toward IAF DELTA at 4,000 feet. Per ICAO Doc 8168, the STAR officially terminates at the IAF, where our approach to Runway 25R begins. Trace the descent profile to observe where standard arrival routing ends.",
+                    voScript = "A Standard Terminal Arrival links high-altitude en-route airways to the Initial Approach Fix, streamlining traffic and enforcing published speed and altitude restrictions. Here the arrival connects airway LOREL at Flight Level 180 through step-downs at BEXIL and KOPOR, descending toward IAF DELTA at 4,000 feet. Per ICAO Doc 8168, the STAR officially terminates at the IAF, where our approach to Runway 25R begins. Trace the descent profile to observe where standard arrival routing ends.",
+                    crewRoles = new ATPLCrewRoles
+                    {
+                        pilotFlying = "Manages VNAV descent profile; uses speedbrakes if high on energy profile.",
+                        pilotMonitoring = "Cross-checks altitude constraints on FMC LEGS page with published STAR chart.",
+                        atcRole = "Issues STAR clearances ('Descend via the BEXIL 1A arrival, level at IAF at 4,000 ft')."
+                    },
+                    labControlLabel1 = "Descent Rate (FPM)",
+                    labMin1 = 1000f,
+                    labMax1 = 3000f,
+                    labDefault1 = 1800f,
+                    labUnit1 = " fpm",
+                    labControlLabel2 = "Groundspeed (Knots)",
+                    labMin2 = 180f,
+                    labMax2 = 320f,
+                    labDefault2 = 250f,
+                    labUnit2 = " kt",
+                    formulaTemplate = "GS: {val2} kt | ROD: {val1} fpm -> Descent Gradient = {(val1 / (val2 * 101.27)) * 100}%",
+                    quiz = new ATPLQuizData
+                    {
+                        question = "Where does a Standard Terminal Arrival Route (STAR) normally terminate?",
+                        options = new string[]
+                        {
+                            "At the Initial Approach Fix (IAF)",
+                            "At the runway threshold",
+                            "At the Final Approach Fix (FAF)"
+                        },
+                        correctIndex = 0,
+                        explanation = "Per ICAO Doc 8168, a STAR terminates at the Initial Approach Fix (IAF) or Intermediate Fix (IF) where the approach procedure begins."
+                    }
+                },
+
+                // SCENE 11
+                new ATPLSceneData
+                {
+                    id = 11,
+                    title = "The 5 Segments of an Instrument Approach",
+                    subtitle = "Arrival, Initial, Intermediate, Final & Missed",
+                    figRef = "Oxford ATPL Figure 8.8 • The 5 Approach Segments & CDFA",
+                    navMode = "5 SEGMENTS",
+                    defaultCam = ATPLCameraView.SideProfile,
+                    theory = "An instrument approach comprises five distinct segments. Arrival ends at the IAF. Initial connects IAF to IF, with up to 90 degrees intercept for precision and 300 metres MOC. Intermediate runs from IF to FAF, providing 150 metres MOC while configuring. Final extends from FAF to MAPt with 75 metres MOC, flown as a Continuous Descent Final Approach to Runway 25R rather than legacy dive-and-drive. Missed approach begins at the MAPt. Click through the segments to inspect their tasks and stepping-down obstacle margins.",
+                    voScript = "An instrument approach comprises five distinct segments. Arrival ends at the IAF. Initial connects IAF to IF, with up to 90 degrees intercept for precision and 300 metres MOC. Intermediate runs from IF to FAF, providing 150 metres MOC while configuring. Final extends from FAF to MAPt with 75 metres MOC, flown as a Continuous Descent Final Approach to Runway 25R rather than legacy dive-and-drive. Missed approach begins at the MAPt. Click through the segments to inspect their tasks and stepping-down obstacle margins.",
+                    crewRoles = new ATPLCrewRoles
+                    {
+                        pilotFlying = "Calls for 'Flaps 1', 'Flaps 2', 'Gear Down', 'Flaps Full' during intermediate segment.",
+                        pilotMonitoring = "Selects flaps, verifies gear three-green, completes landing checklist before FAF.",
+                        atcRole = "Provides final landing clearance when preceding traffic clears runway."
+                    },
+                    labControlLabel1 = "Segment Selector",
+                    labMin1 = 1f,
+                    labMax1 = 5f,
+                    labDefault1 = 4f,
+                    labUnit1 = "",
+                    labControlLabel2 = "Descent Profile Mode",
+                    labMin2 = 0f,
+                    labMax2 = 1f,
+                    labDefault2 = 1f,
+                    labUnit2 = "",
+                    formulaTemplate = "Segment: {val1 == 1 ? 'ARRIVAL' : val1 == 2 ? 'INITIAL' : val1 == 3 ? 'INTERMEDIATE' : val1 == 4 ? 'FINAL (CDFA)' : 'MISSED APP'}",
+                    quiz = new ATPLQuizData
+                    {
+                        question = "What is the Minimum Obstacle Clearance (MOC) provided in the Primary Area for the Initial and Intermediate segments respectively?",
+                        options = new string[]
+                        {
+                            "Initial: 300 m (984 ft), Intermediate: 150 m (492 ft)",
+                            "Initial: 1,000 ft, Intermediate: 1,000 ft",
+                            "Initial: 150 m (492 ft), Intermediate: 75 m (246 ft)"
+                        },
+                        correctIndex = 0,
+                        explanation = "ICAO Doc 8168 Vol I specifies that primary area MOC is 300 m (984 ft) in the initial segment and 150 m (492 ft) in the intermediate segment."
+                    }
+                },
+
+                // SCENE 12
+                new ATPLSceneData
+                {
+                    id = 12,
+                    title = "System Minima & Minima Calculations",
+                    subtitle = "OCA/H, System Minima & Rate of Descent",
+                    figRef = "Oxford ATPL Figures 8.12 to 8.16 • System Minima & Datum Stacker",
+                    navMode = "MINIMA LAB",
+                    defaultCam = ATPLCameraView.SideProfile,
+                    theory = "Published system minima establish a baseline floor: 200 feet for ILS CAT I, 250 feet for Localizer-only or VOR/DME, 300 feet for VOR, and 350 feet for NDB. Precision DA/H references Runway 25R threshold elevation. Non-precision MDH is the higher of OCH and system minimum, referenced to aerodrome elevation unless the threshold is more than 2 metres below it. On a standard 3-degree path, required rate of descent is roughly groundspeed times 5.2. Select different navaids to observe how the datum stacker determines your governing minimum.",
+                    voScript = "Published system minima establish a baseline floor: 200 feet for ILS CAT I, 250 feet for Localizer-only or VOR/DME, 300 feet for VOR, and 350 feet for NDB. Precision DA/H references Runway 25R threshold elevation. Non-precision MDH is the higher of OCH and system minimum, referenced to aerodrome elevation unless the threshold is more than 2 metres below it. On a standard 3-degree path, required rate of descent is roughly groundspeed times 5.2. Select different navaids to observe how the datum stacker determines your governing minimum.",
+                    crewRoles = new ATPLCrewRoles
+                    {
+                        pilotFlying = "Sets decision altitude / MDA bug on PFD and barometric altimeter.",
+                        pilotMonitoring = "Independently checks chart minima box against aircraft category and available lighting.",
+                        atcRole = "Broadcasts local QNH altimeter setting (crucial for correct true altitude)."
+                    },
+                    labControlLabel1 = "Calculated OCH (FT)",
+                    labMin1 = 150f,
+                    labMax1 = 500f,
+                    labDefault1 = 210f,
+                    labUnit1 = " ft",
+                    labControlLabel2 = "Facility System Minimum",
+                    labMin2 = 200f,
+                    labMax2 = 400f,
+                    labDefault2 = 300f,
+                    labUnit2 = " ft",
+                    formulaTemplate = "OCH: {val1} ft vs SysMin: {val2} ft -> Governed MDH = {max(val1, val2)} ft AGL",
+                    quiz = new ATPLQuizData
+                    {
+                        question = "For a VOR/DME approach (System Minimum = 250 ft), if calculated OCH is 210 ft and Aerodrome Elevation is 400 ft (threshold at 398 ft), what are the minimum MDH and MDA?",
+                        options = new string[]
+                        {
+                            "MDH 250 ft, MDA 650 ft",
+                            "MDH 210 ft, MDA 610 ft",
+                            "MDH 300 ft, MDA 700 ft"
+                        },
+                        correctIndex = 0,
+                        explanation = "Because calculated OCH (210 ft) is lower than the System Minimum (250 ft), the higher system minimum governs: MDH = 250 ft. MDA = 400 ft + 250 ft = 650 ft MSL."
+                    }
+                },
+
+                // SCENE 13
+                new ATPLSceneData
+                {
+                    id = 13,
+                    title = "Track Reversals & Procedure Turns",
+                    subtitle = "45°/180°, 80°/260°, Base Turn & Racetracks",
+                    figRef = "Oxford ATPL Figures 8.17 to 8.20 • Reversal Procedures",
+                    navMode = "REVERSALS",
+                    defaultCam = ATPLCameraView.TopRadar,
+                    theory = "Arriving over a facility without an omnidirectional entry requires a track reversal at standard 25-degree bank or Rate 1. The 45/180 procedure turn times 1 minute outbound for Category A and B, or 1 minute 15 seconds for C, D, and E before reversing 180 degrees inbound. The 80/260 makes an immediate 260-degree reversal. The teardrop base turn diverges before returning, while the racetrack pattern provides a holding-shaped oval aligning inbound with Runway 25R. Switch between the procedures to observe their geometry and timing.",
+                    voScript = "Arriving over a facility without an omnidirectional entry requires a track reversal at standard 25-degree bank or Rate 1. The 45/180 procedure turn times 1 minute outbound for Category A and B, or 1 minute 15 seconds for C, D, and E before reversing 180 degrees inbound. The 80/260 makes an immediate 260-degree reversal. The teardrop base turn diverges before returning, while the racetrack pattern provides a holding-shaped oval aligning inbound with Runway 25R. Switch between the procedures to observe their geometry and timing.",
+                    crewRoles = new ATPLCrewRoles
+                    {
+                        pilotFlying = "Starts stopwatch when rolling wings-level on the 45° leg; flies 25° bank turn smoothly.",
+                        pilotMonitoring = "Calls 'TIME - 1 MINUTE 15 SECONDS', monitors inbound localizer/radial needle alive.",
+                        atcRole = "Approves reversal procedure turn; advises of any conflicting departing traffic."
+                    },
+                    labControlLabel1 = "Reversal Type",
+                    labMin1 = 1f,
+                    labMax1 = 4f,
+                    labDefault1 = 1f,
+                    labUnit1 = "",
+                    labControlLabel2 = "Aircraft Category",
+                    labMin2 = 1f,
+                    labMax2 = 3f,
+                    labDefault2 = 2f,
+                    labUnit2 = "",
+                    formulaTemplate = "Type: {val1 == 1 ? '45°/180°' : val1 == 2 ? '80°/260°' : val1 == 3 ? 'BASE TURN' : 'RACETRACK'} | Cat: {val2 == 1 ? 'A/B (60s)' : 'C/D/E (75s)'}",
+                    quiz = new ATPLQuizData
+                    {
+                        question = "During a standard 45°/180° Procedure Turn (Figure 8.18), how long is the 45° offset leg timed from the start of the turn for Category C, D, and E aeroplanes?",
+                        options = new string[] { "1 minute (60 seconds)", "1 minute 15 seconds (75 seconds)", "2 minutes (120 seconds)" },
+                        correctIndex = 1,
+                        explanation = "Per ICAO Doc 8168 Vol I and Oxford Figure 8.18, the outbound 45° leg is timed for 1 min (60 s) for Cat A and B, and 1 min 15 s (75 s) for Cat C, D, and E."
+                    }
+                },
+
+                // SCENE 14
+                new ATPLSceneData
+                {
+                    id = 14,
+                    title = "The 3 Segments of a Missed Approach",
+                    subtitle = "Initial, Intermediate & Final Climb",
+                    figRef = "Oxford ATPL Figure 8.25 • 3-Phase Missed Approach & Early Turn Rule",
+                    navMode = "MISSED APP",
+                    defaultCam = ATPLCameraView.SideProfile,
+                    theory = "Going around from Runway 25R! The Initial phase runs from the MAPt to Start of Climb, arresting descent with no turns over 15 degrees. The Intermediate phase climbs at a nominal 2.5 percent gradient with 30 metres MOC until reaching 50 metres clearance. The Final phase provides 50 metres MOC where turns over 15 degrees to holding or en-route are permitted. Under the early go-around rule, if initiated before the MAPt, you must fly straight to the MAPt before turning. Trigger a go-around to trace the climb phases and test early turn execution.",
+                    voScript = "Going around from Runway 25R! The Initial phase runs from the MAPt to Start of Climb, arresting descent with no turns over 15 degrees. The Intermediate phase climbs at a nominal 2.5 percent gradient with 30 metres MOC until reaching 50 metres clearance. The Final phase provides 50 metres MOC where turns over 15 degrees to holding or en-route are permitted. Under the early go-around rule, if initiated before the MAPt, you must fly straight to the MAPt before turning. Trigger a go-around to trace the climb phases and test early turn execution.",
+                    crewRoles = new ATPLCrewRoles
+                    {
+                        pilotFlying = "Presses TOGA switches, calls 'GO AROUND, FLAPS 15', pitches up to go-around attitude.",
+                        pilotMonitoring = "Selects flaps, verifies positive climb, calls 'POSITIVE CLIMB', selects gear up, calls ATC.",
+                        atcRole = "Acknowledges missed approach call ('Speedbird 244 Go Around acknowledged, fly published missed approach 4,000 ft')."
+                    },
+                    labControlLabel1 = "Go-Around Distance to MAPt",
+                    labMin1 = 0f,
+                    labMax1 = 5f,
+                    labDefault1 = 2.5f,
+                    labUnit1 = " NM",
+                    labControlLabel2 = "Climb Gradient (%)",
+                    labMin2 = 2.5f,
+                    labMax2 = 7.0f,
+                    labDefault2 = 3.5f,
+                    labUnit2 = " %",
+                    formulaTemplate = "Initiation: {val1} NM early | Climb: {val2}% -> Mandate: MUST FLY OVER MAPt BEFORE TURNING",
+                    quiz = new ATPLQuizData
+                    {
+                        question = "If a pilot initiates a missed approach EARLY (well before reaching the published MAPt), what procedure must be followed regarding turns?",
+                        options = new string[]
+                        {
+                            "The pilot must fly track guidance to the MAPt before commencing any published turn",
+                            "The pilot can execute the published turn immediately to save fuel",
+                            "The pilot must turn 180 degrees immediately and return to cruise altitude"
+                        },
+                        correctIndex = 0,
+                        explanation = "Per ICAO Doc 8168 Vol I, if a missed approach is initiated prior to the MAPt, the pilot shall proceed to the MAPt along the specified approach track before turning, to ensure obstacle clearance."
+                    }
+                },
+
+                // SCENE 15
+                new ATPLSceneData
+                {
+                    id = 15,
+                    title = "Published Information & RNAV / PBN",
+                    subtitle = "Basic-T RNAV Layout & LPV Guidance",
+                    figRef = "Oxford ATPL Figure 8.29 • Basic-T RNAV/GNSS & LPV Minima",
+                    navMode = "RNAV PBN",
+                    defaultCam = ATPLCameraView.TopRadar,
+                    theory = "A published chart presents communication frequencies, MSA, plan and profile views with the FAF Maltese cross, descent tables, and minima. In Performance-Based Navigation, the RNAV Basic-T layout uses three Initial Approach Fixes—Left, Center, and Right—spaced 90 degrees apart, feeding the IF, FAF, and Runway 25R without procedure turns. Three minima lines are published: LNAV to an MDA, LNAV/VNAV to a DA, and LPV using SBAS angular guidance down to a 200-foot Decision Height. Select different entry sectors and minima lines to experience modern PBN arrival efficiency.",
+                    voScript = "A published chart presents communication frequencies, MSA, plan and profile views with the FAF Maltese cross, descent tables, and minima. In Performance-Based Navigation, the RNAV Basic-T layout uses three Initial Approach Fixes—Left, Center, and Right—spaced 90 degrees apart, feeding the IF, FAF, and Runway 25R without procedure turns. Three minima lines are published: LNAV to an MDA, LNAV/VNAV to a DA, and LPV using SBAS angular guidance down to a 200-foot Decision Height. Select different entry sectors and minima lines to experience modern PBN arrival efficiency.",
+                    crewRoles = new ATPLCrewRoles
+                    {
+                        pilotFlying = "Selects RNP approach from FMS database; verifies 'RNP 0.3' active and green GPS integrity light.",
+                        pilotMonitoring = "Verifies waypoint sequence in NAV display; monitors RNP containment bar.",
+                        atcRole = "Clears aircraft direct to IAF ('Cleared direct BEXIL, cleared RNP Runway 09 approach')."
+                    },
+                    labControlLabel1 = "IAF Entry Sector",
+                    labMin1 = 1f,
+                    labMax1 = 3f,
+                    labDefault1 = 2f,
+                    labUnit1 = "",
+                    labControlLabel2 = "Approach Minima Line",
+                    labMin2 = 1f,
+                    labMax2 = 3f,
+                    labDefault2 = 1f,
+                    labUnit2 = "",
+                    formulaTemplate = "Entry: {val1 == 1 ? 'LEFT IAF' : val1 == 2 ? 'CENTER IAF' : 'RIGHT IAF'} | Minima: {val2 == 1 ? 'LPV (200 ft DA)' : val2 == 2 ? 'LNAV/VNAV' : 'LNAV (MDA)'}",
+                    quiz = new ATPLQuizData
+                    {
+                        question = "On an RNAV (GNSS) RNP Approach chart (Figure 8.29), which minima line uses SBAS (WAAS/EGNOS) angular vertical guidance comparable to an ILS Category I Decision Height (down to 200 ft)?",
+                        options = new string[] { "LPV (Localizer Performance with Vertical Guidance)", "LNAV (Lateral Navigation alone)", "Circling Minima" },
+                        correctIndex = 0,
+                        explanation = "LPV minima utilize SBAS satellite augmentation to generate high-precision lateral and vertical angular guidance down to a standard 200 ft Cat I Decision Altitude."
+                    }
+                }
+            };
+        }
+    }
+}
+

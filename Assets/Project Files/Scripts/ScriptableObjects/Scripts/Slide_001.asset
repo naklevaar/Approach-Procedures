@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e235a2ff50b01c40845edbf94908872, type: 3}
+  m_Name: Slide_001
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialFramework.Data.SlideDefinition
+  slideId: Slide_001
+  previousSlide: {fileID: 0}
+  nextSlide: {fileID: 11400000, guid: a2632b690012fa941a4a03687955a56a, type: 2}
+  panelsToEnable: []
+  panelsToDisable:
+  - 
+  - Main Camera
+  defaultInstruction: ' '
+  nextButtonRule: 0
+  baselineStateOverrides: []
+  actions:
+  - rid: 6995616687574483014
+  references:
+    version: 2
+    RefIds:
+    - rid: 6995616687574483014
+      type: {class: ApproachStepsAction, ns: TutorialFramework.Actions, asm: Assembly-CSharp}
+      data:
+        waitForCompletion: 1
+        instructionText: Select each approach type to observe and compare its profile
+          and minima.
+        reverseSequenceId: Filler_Flight Final
+        cameraObjectId: Camera
+        cameraMoveEase: 10
+        cameraReturnEase: 10
+        buttonsPopDuration: 0.35
+        steps:
+        - buttonId: ' Precision Approach'
+          greyOutAfterClick: 0
+          completedIndicatorId: 
+          objectIds:
+          - Minimum Decision Altitudes
+          - Low Poly Filler Flight (5)
+          activateObjects: 1
+          objectTiming: 1
+          disableObjectIds: []
+          disableTiming: 0
+          satelliteLinkId: 
+          playLinkAfterCameraArrives: 0
+          cameraViewId: Point_1_1
+          cameraMoveDuration: 0
+          holdDuration: 0
+          returnCamera: 0
+          returnDuration: 0
+        - buttonId: Approach with Vertical Guidance
+          greyOutAfterClick: 0
+          completedIndicatorId: 
+          objectIds:
+          - Minimum Decision Altitudes_plane
+          - Low Poly Filler Flight (5)
+          activateObjects: 1
+          objectTiming: 1
+          disableObjectIds:
+          - Minimum Decision Altitudes
+          disableTiming: 0
+          satelliteLinkId: 
+          playLinkAfterCameraArrives: 0
+          cameraViewId: Point_1_1
+          cameraMoveDuration: 0
+          holdDuration: 0
+          returnCamera: 0
+          returnDuration: 0
+        - buttonId: Non-Precision Approach
+          greyOutAfterClick: 0
+          completedIndicatorId: 
+          objectIds:
+          - communication-satellite
+          - Low Poly Filler Flight (6)
+          activateObjects: 1
+          objectTiming: 1
+          disableObjectIds:
+          - Minimum Decision Altitudes_plane
+          disableTiming: 0
+          satelliteLinkId: Sat_link_visual
+          playLinkAfterCameraArrives: 0
+          cameraViewId: Point_1_1
+          cameraMoveDuration: 0
+          holdDuration: 0
+          returnCamera: 0
+          returnDuration: 0
+        holdAfterLastStep: 0.5
+        debugLogs: 1
+        objectsToEnableOnSuccess: []
+        objectsToDisableOnSuccess: []

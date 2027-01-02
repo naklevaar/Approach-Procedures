@@ -1,0 +1,1055 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ATPL.Core
+{
+    public enum Slide15Mode
+    {
+        FlyToMaptFirst = 0,    // Legal & Safe: fly straight over MAPt before commencing turn
+        TurnEarlyAt2_5NM = 1   // Hazardous: turns early at 2.5 NM directly toward Wheel of Brisbane
+    }
+
+    /// <summary>
+    /// Slide 15: The 3 Segments of a Missed Approach (Oxford ATPL Figure 8.25)
+    /// Features:
+    /// - 3-Segment Missed Approach Breakdown:
+    ///   1. Initial Segment: MAPt to SOC with aerodynamic Momentum Dip below DA.
+    ///   2. Intermediate Segment: SOC to 50m MOC with straight 2.5%+ climb.
+    ///   3. Final Segment: 50m MOC to holding altitude (turns permitted).
+    /// - Early Missed Approach Hazard Demonstration:
+    ///   - Turn Early at 2.5 NM (Hazard): Immediate right turn toward "Wheel of Brisbane" obstacle.
+    ///     Visual path line directly collides with Wheel of Brisbane, while aircraft flies near-miss
+    ///     and triggers GPWS "TERRAIN AHEAD - PULL UP" alert.
+    ///   - Fly to MAPt First (Legal & Safe): Aircraft continues straight to MAPt on centerline,
+    ///     climbs through initial momentum dip and intermediate segment, then turns safely clear of obstacles.
+    /// - Wheel of Brisbane Obstacle: locked to exact world placement:
+    ///   Position: (-9524, 95, -5130), Rotation: (0, 90, 0), Scale: (5.01234, 5.01234, 5.01234).
+    /// - Dedicated aircraft: Low Poly Filler Flight_for_slide_15 (scale 500).
+    /// - High quality 3-camera rig: Side Profile (Default), Cockpit POV, Top Radar Overview.
+    /// </summary>
+    public class Slide15_MissedApproachSegmentsController : MonoBehaviour
+    {
+        [Header("Slide 15 State")]
+        [SerializeField] private bool isSlide15Active = false;
+        [SerializeField] private Slide15Mode activeMode = Slide15Mode.FlyToMaptFirst;
+        [SerializeField] private bool isPaused = false;
+
+        public bool IsSlide15Active => isSlide15Active;
+        public Slide15Mode ActiveMode => activeMode;
+        public bool IsPaused => isPaused;
+
+        [Header("Runway & Approach Geometry (Parity with Slide 01)")]
+        [SerializeField] private Vector3 runwayTouchdownPos = new Vector3(-842f, 135f, 316f);
+        [SerializeField] private float runwayCenterlineX = -842f;
+        [SerializeField] private float glidepathAngle = 3.0f; // 3.0° descent
+
+        [Header("Wheel of Brisbane Obstacle (Exact World Placement)")]
+        [SerializeField] private Vector3 brisbanePosition = new Vector3(-9524.0f, 95.0f, -5130.0f);
+        [SerializeField] private Vector3 brisbaneEuler = new Vector3(0f, 90.0f, 0f);
+        [SerializeField] private Vector3 brisbaneScale = new Vector3(5.01234f, 5.01234f, 5.01234f);
+        [SerializeField] private GameObject wheelOfBrisbaneObject;
+
+        [Header("Turn Early Path & Height Tuning")]
+        [Tooltip("Additional vertical height offset applied to early turn approach and turn path")]
+        [SerializeField] private float turnEarlyHeightOffset = 180f;
+
+        [Tooltip("Target impact altitude (Y MSL) on Wheel of Brisbane structure")]
+        [SerializeField] private float brisbaneTargetAltitude = 1800f;
+
+        [Header("Obstacle Collision Stop Tuning")]
+        [Tooltip("Distance in world units to stop the aircraft before the Wheel of Brisbane obstacle")]
+        [Range(100f, 800f)]
+        [SerializeField] private float stopDistanceBeforeObstacle = 350f;
+
+        [Tooltip("Automatically stop aircraft before impact so imminent collision is demonstrated")]
+        [SerializeField] private bool stopBeforeObstacle = true;
+
+        private bool hasReachedObstacleStop = false;
+
+        public float TurnEarlyHeightOffset => turnEarlyHeightOffset;
+        public float BrisbaneTargetAltitude => brisbaneTargetAltitude;
+        public float StopDistanceBeforeObstacle => stopDistanceBeforeObstacle;
+        public bool StopBeforeObstacle => stopBeforeObstacle;
+        public bool HasReachedObstacleStop => hasReachedObstacleStop;
+
+        [Header("Go-Around & Climb Parameters (Interactive Tuning)")]
+        [Tooltip("Distance before MAPt where early go-around is initiated in NM (default 2.5 NM)")]
+        [Range(0.5f, 5.0f)]
+        [SerializeField] private float goAroundDistNM = 2.5f;
+
+        [Tooltip("Climb gradient percentage during missed approach (default 3.5%, min 2.5%)")]
+        [Range(2.5f, 7.0f)]
+        [SerializeField] private float climbGradientPercent = 3.5f;
+
+        [Tooltip("Aircraft approach & climb flight speed in world units per second")]
+        [Range(50f, 600f)]
+        [SerializeField] private float flightSpeed = 220f;
+
+        public float GoAroundDistNM => goAroundDistNM;
+        public float ClimbGradientPercent => climbGradientPercent;
+
+        [Header("Dedicated Slide 15 Aircraft")]
+        [SerializeField] private GameObject aircraftSlide15;
+        [SerializeField] private float aircraftScaleMultiplier = 500f;
+        [SerializeField] private Vector3 aircraftEulerOffset = new Vector3(-90f, 0f, 0f);
+
+        [Header("Screen Space Images")]
+        [SerializeField] private GameObject screenSpaceImageRoot;
+        [SerializeField] private GameObject imgEarlyTurn;
+
+        [Header("3D Waypoint Gates & Rings")]
+        [Tooltip("If true, holographic waypoint rings and 3D billboard text are generated. Default false to remove rings and 3D text in Slide 15.")]
+        [SerializeField] private bool showWaypointRingsAndText = false;
+        public bool ShowWaypointRingsAndText { get => showWaypointRingsAndText; set => showWaypointRingsAndText = value; }
+
+        [Header("Camera Rigs")]
+        // Side Profile: frames descent, threshold/MAPt, momentum dip, and climb out
+        [SerializeField] private Vector3 sideViewPosition = new Vector3(4500f, 1600f, 2200f);
+        [SerializeField] private Vector3 sideViewEuler = new Vector3(12f, -90f, 0f);
+
+        // Top Radar: frames both runway corridor (X=-842) and Wheel of Brisbane (X=-9524)
+        [SerializeField] private Vector3 topRadarPosition = new Vector3(-5183f, 13500f, -500f);
+        [SerializeField] private Vector3 topRadarEuler = new Vector3(90f, 180f, 0f);
+
+        // Cockpit camera offset ahead of aircraft nose
+        [SerializeField] private Vector3 cockpitOffset = new Vector3(0f, 12f, 40f);
+
+        [Header("Visual Styling")]
+        [SerializeField] private Color colLegalPath = new Color(0.15f, 0.95f, 0.75f, 1.0f);     // Teal / Green
+        [SerializeField] private Color colHazardPath = new Color(1.0f, 0.22f, 0.22f, 1.0f);     // Red
+        [SerializeField] private Color colInitialSeg = new Color(1.0f, 0.78f, 0.15f, 1.0f);     // Amber (Momentum Dip)
+        [SerializeField] private Color colIntermediateSeg = new Color(0.18f, 0.85f, 1.0f, 1.0f); // Cyan (2.5% Climb)
+        [SerializeField] private Color colFinalSeg = new Color(0.85f, 0.35f, 1.0f, 1.0f);        // Magenta (Turns Permitted)
+        [SerializeField] private float pathLineWidth = 16f;
+
+        // Diorama objects
+        private GameObject slide15Root;
+        private LineRenderer legalLineRenderer;
+        private LineRenderer hazardLineRenderer;
+        private GameObject billboardRoot;
+        private GameObject obstacleWarningRoot;
+
+        // Active path points & aircraft animation
+        private List<Vector3> activeSplinePoints = new List<Vector3>();
+        private float totalSplineDistance = 0f;
+        private float currentDistance = 0f;
+        private float currentBankAngle = 0f;
+        private float currentHeading = 180f;
+        private float currentPitch = 0f;
+        private string activePhaseDescription = "";
+
+        private void Awake()
+        {
+            FindSceneReferences();
+        }
+
+        private void Start()
+        {
+            if (isSlide15Active)
+            {
+                ActivateSlide15();
+            }
+        }
+
+        private void Update()
+        {
+            if (!isSlide15Active) return;
+
+            if (!isPaused && activeSplinePoints != null && activeSplinePoints.Count > 1 && totalSplineDistance > 1f)
+            {
+                currentDistance += flightSpeed * Time.deltaTime;
+
+                float maxDistance = totalSplineDistance;
+                if (activeMode == Slide15Mode.TurnEarlyAt2_5NM && stopBeforeObstacle)
+                {
+                    maxDistance = Mathf.Max(0f, totalSplineDistance - stopDistanceBeforeObstacle);
+                }
+
+                if (currentDistance >= maxDistance)
+                {
+                    currentDistance = maxDistance;
+
+                    if (activeMode == Slide15Mode.TurnEarlyAt2_5NM)
+                    {
+                        isPaused = true;
+                        hasReachedObstacleStop = true;
+                        var ui = FindFirstObjectByType<ATPL_UIManager>();
+                        if (ui != null)
+                        {
+                            ui.UpdatePlayPauseButtonState(isPaused);
+                        }
+                    }
+                    else
+                    {
+                        currentDistance = 0f; // Smooth continuous loop for Mode 0
+                    }
+                }
+
+                UpdateAircraftTransform(currentDistance);
+            }
+
+            UpdateAvionicsHUD();
+        }
+
+        public void FindSceneReferences()
+        {
+            EnsureSlide15AircraftExists();
+            EnsureWheelOfBrisbaneExists();
+        }
+
+        #region Public Activation & Mode Control
+
+        public void ActivateSlide15()
+        {
+            isSlide15Active = true;
+            isPaused = false;
+            hasReachedObstacleStop = false;
+            currentDistance = 0f;
+
+            EnsureSlide15AircraftExists();
+            EnsureWheelOfBrisbaneExists();
+            IsolateOtherSlideAircraft();
+
+            EnsureSlide15Diorama();
+            RebuildSplines();
+            if (!showWaypointRingsAndText)
+            {
+                RemoveGatesAndTexts();
+            }
+
+            // Set default Side Profile camera
+            var cam = FindFirstObjectByType<ATPL_CameraController>();
+            if (cam != null)
+            {
+                cam.SetAircraftTarget(aircraftSlide15 != null ? aircraftSlide15.transform : null);
+                cam.SetCameraView(ATPLCameraView.SideProfile, immediate: true);
+            }
+
+            // Sync UI
+            var ui = FindFirstObjectByType<ATPL_UIManager>();
+            if (ui != null)
+            {
+                ui.UpdateSlide15UI(activeMode, goAroundDistNM, climbGradientPercent);
+            }
+
+            UpdateScreenSpaceImages();
+        }
+
+        public void DeactivateSlide15()
+        {
+            isSlide15Active = false;
+
+            if (slide15Root != null)
+            {
+                slide15Root.SetActive(false);
+            }
+
+            if (aircraftSlide15 != null)
+            {
+                aircraftSlide15.SetActive(false);
+            }
+
+            if (screenSpaceImageRoot != null)
+            {
+                screenSpaceImageRoot.SetActive(false);
+            }
+        }
+
+        public void FindScreenSpaceImages()
+        {
+            if (screenSpaceImageRoot == null)
+            {
+                screenSpaceImageRoot = GameObject.Find("Slide14_image") ?? GameObject.Find("Slide14_Image");
+                if (screenSpaceImageRoot == null)
+                {
+                    var all = Resources.FindObjectsOfTypeAll<GameObject>();
+                    foreach (var go in all)
+                    {
+                        if (go.scene.isLoaded && (go.name == "Slide14_image" || go.name == "Slide14_Image"))
+                        {
+                            screenSpaceImageRoot = go;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (screenSpaceImageRoot != null)
+            {
+                Transform tEarly = screenSpaceImageRoot.transform.Find("Early_Turn");
+                if (tEarly != null) imgEarlyTurn = tEarly.gameObject;
+            }
+        }
+
+        public void UpdateScreenSpaceImages()
+        {
+            if (screenSpaceImageRoot == null || imgEarlyTurn == null)
+            {
+                FindScreenSpaceImages();
+            }
+
+            if (screenSpaceImageRoot != null)
+            {
+                bool show = isSlide15Active && (activeMode == Slide15Mode.TurnEarlyAt2_5NM);
+                screenSpaceImageRoot.SetActive(show);
+
+                if (imgEarlyTurn != null)
+                {
+                    imgEarlyTurn.SetActive(show);
+                }
+            }
+        }
+
+        public void SetMode(Slide15Mode mode)
+        {
+            activeMode = mode;
+            currentDistance = 0f;
+            hasReachedObstacleStop = false;
+            isPaused = false;
+            RebuildSplines();
+            UpdateScreenSpaceImages();
+
+            var ui = FindFirstObjectByType<ATPL_UIManager>();
+            if (ui != null)
+            {
+                ui.UpdateSlide15UI(activeMode, goAroundDistNM, climbGradientPercent);
+                ui.UpdatePlayPauseButtonState(isPaused);
+            }
+        }
+
+        public void SetGoAroundDistance(float distNM)
+        {
+            goAroundDistNM = Mathf.Clamp(distNM, 0.5f, 5.0f);
+            currentDistance = 0f;
+            hasReachedObstacleStop = false;
+            isPaused = false;
+            RebuildSplines();
+
+            var ui = FindFirstObjectByType<ATPL_UIManager>();
+            if (ui != null)
+            {
+                ui.UpdateSlide15UI(activeMode, goAroundDistNM, climbGradientPercent);
+            }
+        }
+
+        public void SetClimbGradient(float gradientPercent)
+        {
+            climbGradientPercent = Mathf.Clamp(gradientPercent, 2.5f, 7.0f);
+            currentDistance = 0f;
+            hasReachedObstacleStop = false;
+            isPaused = false;
+            RebuildSplines();
+
+            var ui = FindFirstObjectByType<ATPL_UIManager>();
+            if (ui != null)
+            {
+                ui.UpdateSlide15UI(activeMode, goAroundDistNM, climbGradientPercent);
+            }
+        }
+
+        public void SetTurnEarlyHeightOffset(float val)
+        {
+            turnEarlyHeightOffset = Mathf.Clamp(val, 0f, 600f);
+            currentDistance = 0f;
+            hasReachedObstacleStop = false;
+            isPaused = false;
+            RebuildSplines();
+        }
+
+        public void SetBrisbaneTargetAltitude(float val)
+        {
+            brisbaneTargetAltitude = Mathf.Clamp(val, 150f, 3500f);
+            currentDistance = 0f;
+            hasReachedObstacleStop = false;
+            isPaused = false;
+            RebuildSplines();
+        }
+
+        public void SetStopDistanceBeforeObstacle(float val)
+        {
+            stopDistanceBeforeObstacle = Mathf.Clamp(val, 50f, 1500f);
+            currentDistance = 0f;
+            hasReachedObstacleStop = false;
+            isPaused = false;
+            RebuildSplines();
+        }
+
+        public void TogglePlayPause()
+        {
+            if (hasReachedObstacleStop || currentDistance >= totalSplineDistance - 1f)
+            {
+                currentDistance = 0f;
+                hasReachedObstacleStop = false;
+                isPaused = false;
+            }
+            else
+            {
+                isPaused = !isPaused;
+            }
+
+            var ui = FindFirstObjectByType<ATPL_UIManager>();
+            if (ui != null)
+            {
+                ui.UpdatePlayPauseButtonState(isPaused);
+            }
+        }
+
+        public void TogglePause()
+        {
+            TogglePlayPause();
+        }
+
+        public void Replay()
+        {
+            currentDistance = 0f;
+            hasReachedObstacleStop = false;
+            isPaused = false;
+
+            var ui = FindFirstObjectByType<ATPL_UIManager>();
+            if (ui != null)
+            {
+                ui.UpdatePlayPauseButtonState(isPaused);
+            }
+        }
+
+        #endregion
+
+        #region Diorama & Visual Splines Construction
+
+        private void EnsureSlide15Diorama()
+        {
+            if (slide15Root == null)
+            {
+                slide15Root = new GameObject("Slide15_DioramaRoot");
+                slide15Root.transform.position = Vector3.zero;
+            }
+            slide15Root.SetActive(true);
+
+            // 1. Legal Path LineRenderer
+            if (legalLineRenderer == null)
+            {
+                GameObject lineObj = new GameObject("Slide15_LegalFlightPath_Line");
+                lineObj.transform.SetParent(slide15Root.transform, false);
+                legalLineRenderer = lineObj.AddComponent<LineRenderer>();
+                legalLineRenderer.material = CreateLineMaterial(colLegalPath);
+                legalLineRenderer.startWidth = pathLineWidth;
+                legalLineRenderer.endWidth = pathLineWidth;
+                legalLineRenderer.useWorldSpace = true;
+            }
+
+            // 2. Hazard Path LineRenderer
+            if (hazardLineRenderer == null)
+            {
+                GameObject lineObj = new GameObject("Slide15_HazardFlightPath_Line");
+                lineObj.transform.SetParent(slide15Root.transform, false);
+                hazardLineRenderer = lineObj.AddComponent<LineRenderer>();
+                hazardLineRenderer.material = CreateLineMaterial(colHazardPath);
+                hazardLineRenderer.startWidth = pathLineWidth * 1.1f;
+                hazardLineRenderer.endWidth = pathLineWidth * 1.1f;
+                hazardLineRenderer.useWorldSpace = true;
+            }
+
+            // 3. Billboards & 3D Waypoint Rings
+            if (billboardRoot == null)
+            {
+                billboardRoot = new GameObject("Slide15_BillboardsRoot");
+                billboardRoot.transform.SetParent(slide15Root.transform, false);
+            }
+
+            // 4. Obstacle Warning Halo on Wheel of Brisbane
+            EnsureObstacleWarningHalo();
+        }
+
+        private void EnsureObstacleWarningHalo()
+        {
+            if (!showWaypointRingsAndText)
+            {
+                if (obstacleWarningRoot != null)
+                {
+                    Destroy(obstacleWarningRoot);
+                    obstacleWarningRoot = null;
+                }
+                return;
+            }
+
+            if (obstacleWarningRoot == null)
+            {
+                obstacleWarningRoot = new GameObject("Slide15_BrisbaneObstacleWarning");
+                obstacleWarningRoot.transform.SetParent(slide15Root.transform, false);
+
+                // Warning Halo Ring (Radius ~180m)
+                GameObject ringObj = new GameObject("WarningRing");
+                ringObj.transform.SetParent(obstacleWarningRoot.transform, false);
+                LineRenderer ringLr = ringObj.AddComponent<LineRenderer>();
+                ringLr.material = CreateLineMaterial(new Color(1f, 0.15f, 0.15f, 0.9f));
+                ringLr.startWidth = 14f;
+                ringLr.endWidth = 14f;
+                ringLr.useWorldSpace = false;
+                ringLr.loop = true;
+
+                int segments = 48;
+                ringLr.positionCount = segments;
+                float radius = 180f;
+                for (int i = 0; i < segments; i++)
+                {
+                    float ang = (float)i / segments * Mathf.PI * 2f;
+                    ringLr.SetPosition(i, new Vector3(Mathf.Cos(ang) * radius, 0f, Mathf.Sin(ang) * radius));
+                }
+
+                // 3D Text Label (Disabled if showWaypointRingsAndText is false)
+                if (showWaypointRingsAndText)
+                {
+                    GameObject txtObj = new GameObject("ObstacleLabel");
+                    txtObj.transform.SetParent(obstacleWarningRoot.transform, false);
+                    txtObj.transform.localPosition = new Vector3(0f, 150f, 0f);
+                    TextMesh tm = txtObj.AddComponent<TextMesh>();
+                    tm.text = $"OBSTACLE: WHEEL OF BRISBANE\n<color=#FF2222>HAZARD: {brisbaneTargetAltitude:F0}m MSL / UNPROTECTED AIRSPACE</color>";
+                    tm.fontSize = 42;
+                    tm.characterSize = 3.5f;
+                    tm.anchor = TextAnchor.MiddleCenter;
+                    tm.alignment = TextAlignment.Center;
+                    tm.color = new Color(1.0f, 0.3f, 0.3f, 1.0f);
+                }
+            }
+
+            if (obstacleWarningRoot != null)
+            {
+                obstacleWarningRoot.transform.position = new Vector3(brisbanePosition.x, brisbaneTargetAltitude, brisbanePosition.z);
+                var tm = obstacleWarningRoot.GetComponentInChildren<TextMesh>();
+                if (tm != null)
+                {
+                    tm.text = $"OBSTACLE: WHEEL OF BRISBANE\n<color=#FF2222>HAZARD: {brisbaneTargetAltitude:F0}m MSL / UNPROTECTED AIRSPACE</color>";
+                }
+            }
+        }
+
+        public void RebuildSplines()
+        {
+            EnsureSlide15Diorama();
+
+            // Clear billboard root children except persistent ones
+            if (billboardRoot != null)
+            {
+                for (int i = billboardRoot.transform.childCount - 1; i >= 0; i--)
+                {
+                    Destroy(billboardRoot.transform.GetChild(i).gameObject);
+                }
+            }
+
+            activeSplinePoints.Clear();
+
+            float Xrwy = runwayCenterlineX; // -842f
+            float Yrwy = runwayTouchdownPos.y; // 135f
+            float Zrwy = runwayTouchdownPos.z; // 316f (MAPt threshold)
+
+            float radDesc = glidepathAngle * Mathf.Deg2Rad;
+            float climbRad = Mathf.Atan(climbGradientPercent / 100f);
+
+            // Distance of early go-around in world meters (1 NM = 1852 m)
+            float gaDistMeters = goAroundDistNM * 1852f;
+            float Z_ga = Zrwy + gaDistMeters;
+            float Y_ga = Yrwy + gaDistMeters * Mathf.Tan(radDesc);
+
+            // Approach start: 5.5 NM out
+            float approachStartDist = 5.5f * 1852f;
+            float Z_start = Zrwy + approachStartDist;
+            float Y_start = Yrwy + approachStartDist * Mathf.Tan(radDesc);
+
+            if (activeMode == Slide15Mode.FlyToMaptFirst)
+            {
+                legalLineRenderer.gameObject.SetActive(true);
+                hazardLineRenderer.gameObject.SetActive(false);
+
+                // --- 1. Descent Leg to Go-Around Point ---
+                List<Vector3> pts = new List<Vector3>();
+                for (int i = 0; i <= 20; i++)
+                {
+                    float t = (float)i / 20f;
+                    float z = Mathf.Lerp(Z_start, Z_ga, t);
+                    float y = Mathf.Lerp(Y_start, Y_ga, t);
+                    pts.Add(new Vector3(Xrwy, y, z));
+                }
+
+                // --- 2. Initial Segment: Go-Around initiated -> Straight track to MAPt ---
+                // Aircraft continues straight along centerline track to MAPt gate (Z = Zrwy).
+                for (int i = 1; i <= 15; i++)
+                {
+                    float t = (float)i / 15f;
+                    float z = Mathf.Lerp(Z_ga, Zrwy, t);
+                    // Slight level off / slow descent toward MAPt
+                    float y = Mathf.Lerp(Y_ga, Yrwy + 50f, t);
+                    pts.Add(new Vector3(Xrwy, y, z));
+                }
+
+                // --- 3. Initial Segment Momentum Dip (MAPt to SOC) ---
+                // Sinks momentarily due to inertia before positive climb establishes at SOC
+                float Z_soc = Zrwy - 350f;
+                float Y_dip = Yrwy + 35f; // Sinks below 50m
+                float Y_soc = Yrwy + 52f; // Climbs back up through SOC
+
+                for (int i = 1; i <= 12; i++)
+                {
+                    float t = (float)i / 12f;
+                    float z = Mathf.Lerp(Zrwy, Z_soc, t);
+                    // Parabolic momentum dip
+                    float y = Mathf.Lerp(Yrwy + 50f, Y_soc, t) - Mathf.Sin(t * Mathf.PI) * 15f;
+                    pts.Add(new Vector3(Xrwy, y, z));
+                }
+
+                // --- 4. Intermediate Segment: SOC to 50m MOC ---
+                // Straight climb at published gradient (min 2.5%, default 3.5%)
+                float intermediateDist = 1800f;
+                float Z_moc = Z_soc - intermediateDist;
+                float Y_moc = Y_soc + intermediateDist * Mathf.Tan(climbRad);
+
+                for (int i = 1; i <= 15; i++)
+                {
+                    float t = (float)i / 15f;
+                    float z = Mathf.Lerp(Z_soc, Z_moc, t);
+                    float y = Mathf.Lerp(Y_soc, Y_moc, t);
+                    pts.Add(new Vector3(Xrwy, y, z));
+                }
+
+                // --- 5. Final Segment: 50m MOC to Missed Approach Altitude (Straight Climb-Out) ---
+                // Following published standard missed approach climb-out along runway extended centerline.
+                // The sharp turn has been removed for a pristine, smooth climb-out profile.
+                float finalClimbDist = 3800f;
+                float Z_final = Z_moc - finalClimbDist;
+                float Y_final = Y_moc + finalClimbDist * Mathf.Tan(climbRad);
+
+                for (int i = 1; i <= 24; i++)
+                {
+                    float t = (float)i / 24f;
+                    float z = Mathf.Lerp(Z_moc, Z_final, t);
+                    float y = Mathf.Lerp(Y_moc, Y_final, t);
+                    pts.Add(new Vector3(Xrwy, y, z));
+                }
+
+                activeSplinePoints = pts;
+                legalLineRenderer.positionCount = pts.Count;
+                legalLineRenderer.SetPositions(pts.ToArray());
+
+                // Build 3D Holographic Gates & Labels
+                BuildGate(new Vector3(Xrwy, Yrwy + 50f, Zrwy), "MAPt GATE\n350 FT DA | RUNWAY 09", colInitialSeg);
+                BuildGate(new Vector3(Xrwy, Y_dip, (Zrwy + Z_soc) * 0.5f), "INITIAL SEGMENT\nMOMENTUM DIP (-15m)", colInitialSeg);
+                BuildGate(new Vector3(Xrwy, Y_soc, Z_soc), "SOC (START OF CLIMB)\nPOSITIVE CLIMB ESTABLISHED", colIntermediateSeg);
+                BuildGate(new Vector3(Xrwy, Y_moc, Z_moc), "50m MOC BOUNDARY\nINTERMEDIATE -> FINAL\n(TURNS PERMITTED)", colFinalSeg);
+                BuildGate(new Vector3(Xrwy, Y_final, Z_final), "FINAL SEGMENT\nCLIMB TO 2500 FT", colLegalPath);
+            }
+            else // Slide15Mode.TurnEarlyAt2_5NM (Hazardous)
+            {
+                legalLineRenderer.gameObject.SetActive(false);
+                hazardLineRenderer.gameObject.SetActive(true);
+
+                float elevatedStart = Y_start + turnEarlyHeightOffset;
+                float elevatedGA = Y_ga + turnEarlyHeightOffset;
+
+                // --- 1. Elevated approach descent to Go-Around Point (at specified distance, e.g. 2.5 NM) ---
+                List<Vector3> pts = new List<Vector3>();
+                for (int i = 0; i <= 15; i++)
+                {
+                    float t = (float)i / 15f;
+                    float z = Mathf.Lerp(Z_start, Z_ga, t);
+                    float y = Mathf.Lerp(elevatedStart, elevatedGA, t);
+                    pts.Add(new Vector3(Xrwy, y, z));
+                }
+
+                // --- 2. Hazardous Early Turn: Initiates right turn immediately toward Wheel of Brisbane ---
+                // Targeted directly at the upper structure of Wheel of Brisbane at high altitude
+                Vector3 gaPt = new Vector3(Xrwy, elevatedGA, Z_ga);
+                Vector3 brisbaneTarget = new Vector3(brisbanePosition.x, brisbaneTargetAltitude, brisbanePosition.z);
+
+                // Cubic Hermite Spline smoothly bending toward Wheel of Brisbane
+                Vector3 p0 = gaPt;
+                Vector3 m0 = new Vector3(0f, -0.02f, -1f) * 3500f; // Forward approach inertia
+                Vector3 p1 = brisbaneTarget;
+                Vector3 dirToBrisbane = (brisbaneTarget - gaPt).normalized;
+                Vector3 m1 = dirToBrisbane * 4500f;
+
+                int curveSteps = 50;
+                for (int i = 1; i <= curveSteps; i++)
+                {
+                    float t = (float)i / (float)curveSteps;
+                    float t2 = t * t;
+                    float t3 = t2 * t;
+
+                    float h00 = 2f * t3 - 3f * t2 + 1f;
+                    float h10 = t3 - 2f * t2 + t;
+                    float h01 = -2f * t3 + 3f * t2;
+                    float h11 = t3 - t2;
+
+                    Vector3 pos = h00 * p0 + h10 * m0 + h01 * p1 + h11 * m1;
+                    // Maintain elevated flight path transitioning smoothly to target altitude at the obstacle
+                    pos.y = Mathf.Lerp(elevatedGA, brisbaneTargetAltitude, Mathf.SmoothStep(0f, 1f, t));
+                    pts.Add(pos);
+                }
+
+                // Spline terminates directly at Wheel of Brisbane collision target (fly-by removed)
+                activeSplinePoints = pts;
+                hazardLineRenderer.positionCount = pts.Count;
+                hazardLineRenderer.SetPositions(pts.ToArray());
+
+                // Build 3D Holographic Gate at Early Turn Point & Brisbane Obstacle Target
+                BuildGate(gaPt, $"EARLY GO-AROUND ({goAroundDistNM:F1} NM)\n<color=#FF2222>UNLAWFUL EARLY TURN INITIATION</color>", colHazardPath);
+                BuildGate(brisbaneTarget, $"PROJECTED COLLISION POINT\nWHEEL OF BRISBANE ({brisbaneTargetAltitude:F0}m MSL)", colHazardPath);
+            }
+
+            // Calculate total spline distance
+            totalSplineDistance = 0f;
+            for (int i = 0; i < activeSplinePoints.Count - 1; i++)
+            {
+                totalSplineDistance += Vector3.Distance(activeSplinePoints[i], activeSplinePoints[i + 1]);
+            }
+        }
+
+        public void RemoveGatesAndTexts()
+        {
+            if (billboardRoot != null)
+            {
+                for (int i = billboardRoot.transform.childCount - 1; i >= 0; i--)
+                {
+                    Destroy(billboardRoot.transform.GetChild(i).gameObject);
+                }
+            }
+
+            if (obstacleWarningRoot != null)
+            {
+                Destroy(obstacleWarningRoot);
+                obstacleWarningRoot = null;
+            }
+
+            if (slide15Root != null)
+            {
+                TextMesh[] texts = slide15Root.GetComponentsInChildren<TextMesh>(true);
+                for (int i = 0; i < texts.Length; i++)
+                {
+                    if (texts[i] != null && texts[i].gameObject != null)
+                    {
+                        Destroy(texts[i].gameObject);
+                    }
+                }
+            }
+        }
+
+        public void Remove3DTexts()
+        {
+            RemoveGatesAndTexts();
+        }
+
+        private void BuildGate(Vector3 pos, string label, Color c)
+        {
+            if (!showWaypointRingsAndText) return;
+            if (billboardRoot == null) return;
+
+            GameObject gateObj = new GameObject("Gate_" + label.Split('\n')[0]);
+            gateObj.transform.SetParent(billboardRoot.transform, false);
+            gateObj.transform.position = pos;
+
+            // Gate Ring
+            LineRenderer lr = gateObj.AddComponent<LineRenderer>();
+            lr.material = CreateLineMaterial(c);
+            lr.startWidth = 10f;
+            lr.endWidth = 10f;
+            lr.useWorldSpace = false;
+            lr.loop = true;
+
+            int segs = 32;
+            lr.positionCount = segs;
+            float r = 120f;
+            for (int i = 0; i < segs; i++)
+            {
+                float ang = (float)i / segs * Mathf.PI * 2f;
+                lr.SetPosition(i, new Vector3(Mathf.Cos(ang) * r, Mathf.Sin(ang) * r, 0f));
+            }
+
+            // Text Label
+            GameObject txtObj = new GameObject("Label");
+            txtObj.transform.SetParent(gateObj.transform, false);
+            txtObj.transform.localPosition = new Vector3(0f, 150f, 0f);
+            TextMesh tm = txtObj.AddComponent<TextMesh>();
+            tm.text = label;
+            tm.fontSize = 38;
+            tm.characterSize = 3.5f;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.color = c;
+        }
+
+        #endregion
+
+        #region Aircraft Animation & Kinematics
+
+        private void UpdateAircraftTransform(float dist)
+        {
+            if (aircraftSlide15 == null || activeSplinePoints == null || activeSplinePoints.Count < 2) return;
+
+            float acc = 0f;
+            int segIdx = 0;
+            float segFrac = 0f;
+
+            for (int i = 0; i < activeSplinePoints.Count - 1; i++)
+            {
+                float d = Vector3.Distance(activeSplinePoints[i], activeSplinePoints[i + 1]);
+                if (acc + d >= dist)
+                {
+                    segIdx = i;
+                    segFrac = (dist - acc) / Mathf.Max(0.001f, d);
+                    break;
+                }
+                acc += d;
+            }
+
+            Vector3 pA = activeSplinePoints[segIdx];
+            Vector3 pB = activeSplinePoints[Mathf.Min(segIdx + 1, activeSplinePoints.Count - 1)];
+            Vector3 worldPos = Vector3.Lerp(pA, pB, segFrac);
+            aircraftSlide15.transform.position = worldPos;
+
+            // Tangent direction
+            Vector3 forward = (pB - pA).normalized;
+            if (forward.sqrMagnitude < 0.001f) forward = Vector3.back;
+
+            // Determine heading & pitch
+            float targetHeading = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
+            float targetPitch = -Mathf.Asin(Mathf.Clamp(forward.y, -1f, 1f)) * Mathf.Rad2Deg;
+
+            // Target bank roll into turns
+            float targetBank = 0f;
+            if (activeMode == Slide15Mode.TurnEarlyAt2_5NM && dist > 500f)
+            {
+                targetBank = -22f; // Right wing down into right turn toward Wheel of Brisbane
+            }
+            else
+            {
+                targetBank = 0f;   // Wings level for straight approach and straight climb-out along centerline
+            }
+
+            currentHeading = Mathf.LerpAngle(currentHeading, targetHeading, Time.deltaTime * 6f);
+            currentPitch = Mathf.Lerp(currentPitch, targetPitch, Time.deltaTime * 6f);
+            currentBankAngle = Mathf.Lerp(currentBankAngle, targetBank, Time.deltaTime * 5f);
+
+            Quaternion orientation = Quaternion.Euler(currentPitch, currentHeading, currentBankAngle);
+            aircraftSlide15.transform.rotation = orientation * Quaternion.Euler(aircraftEulerOffset);
+
+            // Phase description
+            if (activeMode == Slide15Mode.FlyToMaptFirst)
+            {
+                if (segIdx < 20) activePhaseDescription = "FINAL APPROACH DESCENT (3° GLIDEPATH)";
+                else if (segIdx < 35) activePhaseDescription = "INITIAL PHASE: GO-AROUND OVERHEAD MAPt";
+                else if (segIdx < 47) activePhaseDescription = "INITIAL PHASE: MOMENTUM DIP -> SOC GATE";
+                else if (segIdx < 62) activePhaseDescription = $"INTERMEDIATE PHASE: {climbGradientPercent:F1}% CLIMB -> 50m MOC";
+                else activePhaseDescription = "FINAL PHASE: STRAIGHT CLIMB-OUT TO MISSED APPROACH LEVEL";
+            }
+            else
+            {
+                Vector3 obstacleTarget = new Vector3(brisbanePosition.x, brisbaneTargetAltitude, brisbanePosition.z);
+                float distToObstacle = Vector3.Distance(worldPos, obstacleTarget);
+                if (hasReachedObstacleStop || (stopBeforeObstacle && distToObstacle <= stopDistanceBeforeObstacle + 50f))
+                {
+                    activePhaseDescription = $"<color=#FF0000><b>IMMINENT COLLISION! AIRCRAFT STOPPED {distToObstacle:F0}M BEFORE WHEEL OF BRISBANE</b></color>";
+                }
+                else if (distToObstacle < 2200f)
+                {
+                    activePhaseDescription = "<color=#FF2222>GPWS PULL UP! OBSTACLE PROXIMITY: WHEEL OF BRISBANE</color>";
+                }
+                else
+                {
+                    activePhaseDescription = "<color=#FF8800>HAZARD: UNLAWFUL EARLY TURN AT 2.5 NM (TERRAIN THREAT)</color>";
+                }
+            }
+        }
+
+        private void UpdateAvionicsHUD()
+        {
+            var hud = FindFirstObjectByType<ATPL_AvionicsHUD>();
+            if (hud == null || aircraftSlide15 == null) return;
+
+            hud.SetActiveAircraft(aircraftSlide15.transform);
+            hud.SetRunwayThreshold(runwayTouchdownPos);
+
+            Vector3 obstacleTarget = new Vector3(brisbanePosition.x, brisbaneTargetAltitude, brisbanePosition.z);
+            if (activeMode == Slide15Mode.TurnEarlyAt2_5NM && Vector3.Distance(aircraftSlide15.transform.position, obstacleTarget) < 2500f)
+            {
+                hud.SetGlideslopeFailure(true);
+            }
+            else
+            {
+                hud.SetGlideslopeFailure(false);
+            }
+        }
+
+        #endregion
+
+        #region Scene Reference & Wheel of Brisbane Management
+
+        private void EnsureWheelOfBrisbaneExists()
+        {
+            if (wheelOfBrisbaneObject == null)
+            {
+                wheelOfBrisbaneObject = GameObject.Find("Wheel of Brisbane");
+            }
+
+            if (wheelOfBrisbaneObject == null)
+            {
+#if UNITY_EDITOR
+                GameObject prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project Files/3D Assets/Airport City New/Assets/fbx/Wheel of Brisbane.fbx");
+                if (prefab != null)
+                {
+                    wheelOfBrisbaneObject = Instantiate(prefab);
+                    wheelOfBrisbaneObject.name = "Wheel of Brisbane";
+                }
+#endif
+            }
+
+            if (wheelOfBrisbaneObject != null)
+            {
+                wheelOfBrisbaneObject.transform.position = brisbanePosition;
+                wheelOfBrisbaneObject.transform.rotation = Quaternion.Euler(brisbaneEuler);
+                wheelOfBrisbaneObject.transform.localScale = brisbaneScale;
+                wheelOfBrisbaneObject.SetActive(true);
+            }
+        }
+
+        private void EnsureSlide15AircraftExists()
+        {
+            Vector3 targetScale = Vector3.one * aircraftScaleMultiplier;
+
+            if (aircraftSlide15 != null)
+            {
+                aircraftSlide15.transform.localScale = targetScale;
+                aircraftSlide15.SetActive(true);
+                return;
+            }
+
+            var all = Resources.FindObjectsOfTypeAll<GameObject>();
+            foreach (var go in all)
+            {
+                if (go.scene.isLoaded && go.name == "Low Poly Filler Flight_for_slide_15")
+                {
+                    aircraftSlide15 = go;
+                    aircraftSlide15.transform.localScale = targetScale;
+                    aircraftSlide15.SetActive(true);
+                    return;
+                }
+            }
+
+            // Find template
+            string[] templates = new string[]
+            {
+                "Low Poly Filler Flight",
+                "Low Poly Filler Flight_for_slide_14",
+                "Low Poly Filler Flight_for_slide_13",
+                "Low Poly Filler Flight_for_slide_12",
+                "Low Poly Filler Flight_for_slide_11",
+                "Low Poly Filler Flight_for_slide_08",
+                "Low Poly Filler Flight_ for_slide_03"
+            };
+
+            GameObject template = null;
+            foreach (var name in templates)
+            {
+                foreach (var go in all)
+                {
+                    if (go.scene.isLoaded && go.name == name)
+                    {
+                        template = go;
+                        break;
+                    }
+                }
+                if (template != null) break;
+            }
+
+            if (template == null)
+            {
+#if UNITY_EDITOR
+                template = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Low Poly Filler Flight.prefab");
+#endif
+            }
+
+            if (template != null)
+            {
+                aircraftSlide15 = Instantiate(template);
+                aircraftSlide15.name = "Low Poly Filler Flight_for_slide_15";
+                aircraftSlide15.transform.localScale = targetScale;
+                aircraftSlide15.SetActive(true);
+            }
+            else
+            {
+                Debug.LogWarning("[Slide 15] Could not find aircraft template to clone.");
+            }
+        }
+
+        private void IsolateOtherSlideAircraft()
+        {
+            string[] extra = new string[]
+            {
+                "Low Poly Filler Flight_for_slide_14",
+                "Low Poly Filler Flight_for_slide_13",
+                "Low Poly Filler Flight_for_slide_12",
+                "Low Poly Filler Flight_for_slide_11",
+                "Low Poly Filler Flight_for_slide_08",
+                "Low Poly Filler Flight_for_slide_07",
+                "Low Poly Filler Flight_for_slide_06",
+                "Low Poly Filler Flight_for_slide_05",
+                "Low Poly Filler Flight_for_slide_04",
+                "Low Poly Filler Flight_ for_slide_03",
+                "Low Poly Filler Flight",
+                "A320_General",
+                "F-15Eagle"
+            };
+
+            var all = Resources.FindObjectsOfTypeAll<GameObject>();
+            foreach (var n in extra)
+            {
+                foreach (var go in all)
+                {
+                    if (go.scene.isLoaded && go.name == n && go != aircraftSlide15)
+                    {
+                        go.SetActive(false);
+                    }
+                }
+            }
+        }
+
+        private Material CreateLineMaterial(Color c)
+        {
+            Shader s = Shader.Find("Sprites/Default");
+            if (s == null) s = Shader.Find("Universal Render Pipeline/Unlit");
+            if (s == null) s = Shader.Find("Unlit/Color");
+
+            Material mat = new Material(s);
+            mat.color = c;
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", c);
+            if (mat.HasProperty("_Color")) mat.SetColor("_Color", c);
+            return mat;
+        }
+
+        #endregion
+
+        #region Camera Rig Accessors for ATPL_CameraController
+
+        public Vector3 GetActiveSideViewPosition() => sideViewPosition;
+        public Vector3 GetActiveSideViewEuler() => sideViewEuler;
+
+        public Vector3 GetActiveTopViewPosition() => topRadarPosition;
+        public Vector3 GetActiveTopViewEuler() => topRadarEuler;
+
+        public Vector3 GetActiveCockpitViewPosition()
+        {
+            if (aircraftSlide15 == null) return new Vector3(runwayCenterlineX, 750f, 3500f);
+            return aircraftSlide15.transform.position + aircraftSlide15.transform.TransformDirection(cockpitOffset);
+        }
+
+        public Vector3 GetActiveCockpitViewEuler()
+        {
+            if (aircraftSlide15 == null) return new Vector3(8f, 180f, 0f);
+            return new Vector3(currentPitch, currentHeading, currentBankAngle);
+        }
+
+        public string GetActivePhaseDescription() => activePhaseDescription;
+
+        #endregion
+    }
+}
+

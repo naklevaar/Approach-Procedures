@@ -1,0 +1,33 @@
+{
+    "companyName": "MHC",
+    "productName": "Approach Procedures",
+    "webGLTemplate": "PROJECT:Custom",
+    "splashShow": true,
+    "splashUnityLogo": false,
+    "splashBackground": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+    },
+    "logoPaths": [
+        "Assets/Project Files/UI_new/MH Cockpit_TM.png"
+    ],
+    "logoDurations": [
+        2.0
+    ],
+    "androidSplash": "",
+    "vrSplash": "",
+    "androidSplashScale": 0,
+    "androidFullscreen": 1,
+    "scenes": [
+        "Assets/Scenes/MainScene.unity",
+        "Assets/ProjectFiles_eval/Scenes/Evaluation.unity",
+        "Assets/Scenes/ATPL_Training_Engine.unity"
+    ],
+    "scenesEnabled": [
+        false,
+        false,
+        true
+    ]
+}

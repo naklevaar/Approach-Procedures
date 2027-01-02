@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e235a2ff50b01c40845edbf94908872, type: 3}
+  m_Name: Slide_008
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialFramework.Data.SlideDefinition
+  slideId: Slide_008
+  previousSlide: {fileID: 11400000, guid: dd5323899aabd474d96a4b884a8bcd09, type: 2}
+  nextSlide: {fileID: 11400000, guid: f7cbc0119d191304ba7f5892344aaba7, type: 2}
+  panelsToEnable:
+  - Sphere_6
+  - Line_start
+  - RVR_Trigger_2
+  - Main_Cockpit
+  - RVR_line_drawe
+  panelsToDisable:
+  - Low Poly Filler Flight_13
+  - Low Poly Filler Flight_3
+  - Panel_6
+  - point 2_6
+  - Plane.005
+  - Plane.007
+  - point 2_1
+  - Slide09_Progress_text
+  - CAT2 Runway-2
+  - pri_sec
+  defaultInstruction: 
+  nextButtonRule: 0
+  baselineStateOverrides: []
+  actions:
+  - rid: 6995616621594673461
+  - rid: 6995616642570649681
+  - rid: 6995616642570649708
+  - rid: 6995616642570649691
+  references:
+    version: 2
+    RefIds:
+    - rid: 6995616621594673461
+      type: {class: CameraAction, ns: TutorialFramework.Actions, asm: Assembly-CSharp}
+      data:
+        waitForCompletion: 1
+        trackingMode: 1
+        targetObjectId: 
+        targetCenterOffset: {x: 0, y: 0.25, z: 0}
+        autoCalculateOffset: 1
+        customFollowOffset: {x: 0, y: 0, z: 0}
+        trackingSmoothSpeed: 5
+        fieldOfView: 60.000004
+        freezeYRotation: 1
+        freezeXRotation: 0
+        freezeZRotation: 0
+        freezeYPosition: 0
+        cameraAnchorId: 
+        targetPosition: {x: 621.9256, y: 115.214, z: -2023.37}
+        targetRotation: {x: 14.849996, y: 14.999995, z: -0.00000022081873}
+        duration: 1.2
+        easeType: 10
+        enableFreeLook: 0
+        objectsToEnable: []
+        objectsToDisable: []
+        objectsToEnableOnComplete: []
+        objectsToDisableOnComplete: []
+        freeLookSensitivity: 0.15
+        freeLookSmoothSpeed: 8
+        freeLookMinX: -60
+        freeLookMaxX: 60
+        freeLookMinY: -90
+        freeLookMaxY: 90
+    - rid: 6995616642570649681
+      type: {class: RVRLineDrawAction, ns: TutorialFramework.Actions, asm: Assembly-CSharp}
+      data:
+        waitForCompletion: 1
+        triggerButtonId: RVR_Trigger_2
+        lineObjectId: RVR_line_drawe
+        startPointId: Line_start
+        endPointId: Line_end
+        drawDuration: 1.5
+        labelObjectId: RVR_label
+        targetRvrMeters: 500
+        rvrFormat: RVR {0}m
+        instructionText: Press the button to draw the RVR.
+        objectsToEnableOnSuccess: []
+        objectsToDisableOnSuccess:
+        - RVR_Trigger_2
+    - rid: 6995616642570649691
+      type: {class: CameraAction, ns: TutorialFramework.Actions, asm: Assembly-CSharp}
+      data:
+        waitForCompletion: 1
+        trackingMode: 1
+        targetObjectId: 
+        targetCenterOffset: {x: 0, y: 0.25, z: 0}
+        autoCalculateOffset: 1
+        customFollowOffset: {x: 0, y: 0, z: 0}
+        trackingSmoothSpeed: 5
+        fieldOfView: 60.000004
+        freezeYRotation: 1
+        freezeXRotation: 0
+        freezeZRotation: 0
+        freezeYPosition: 0
+        cameraAnchorId: 
+        targetPosition: {x: 574, y: 81, z: -1858}
+        targetRotation: {x: 0, y: 0, z: 0}
+        duration: 1.2
+        easeType: 10
+        enableFreeLook: 0
+        objectsToEnable: []
+        objectsToDisable: []
+        objectsToEnableOnComplete: []
+        objectsToDisableOnComplete: []
+        freeLookSensitivity: 0.15
+        freeLookSmoothSpeed: 8
+        freeLookMinX: -60
+        freeLookMaxX: 60
+        freeLookMinY: -90
+        freeLookMaxY: 90
+    - rid: 6995616642570649708
+      type: {class: WaitAction, ns: TutorialFramework.Actions, asm: Assembly-CSharp}
+      data:
+        waitForCompletion: 1
+        durationSeconds: 2

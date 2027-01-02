@@ -1,0 +1,89 @@
+Created At: 2026-10-25T19:24:20+05:30
+Completed At: 2026-10-25T19:24:20+05:30
+File Path: `file:///c:/Users/affan/Downloads/Approch_Procedures_S/Approch_Procedures_S/Assets/SequentialPathSetController.cs`
+Total Lines: 1192
+Total Bytes: 43442
+Showing lines 1 to 140
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1: using System.Collections;
+2: using System.Collections.Generic;
+3: using UnityEngine;
+4: using UnityEngine.UI;
+5: using UnityEngine.Events;
+6: 
+7: #if UNITY_EDITOR
+8: using UnityEditor;
+9: #endif
+10: 
+11: [ExecuteAlways]
+12: public class SequentialPathSetController : MonoBehaviour
+13: {
+14:     public enum PathSegmentType
+15:     {
+16:         Straight,
+17:         Curved
+18:     }
+19: 
+20:     [System.Serializable]
+21:     public class PathSegment
+22:     {
+23:         [Tooltip("Starting waypoint Transform for this segment.")]
+24:         public Transform startPoint;
+25: 
+26:         [Tooltip("Ending waypoint Transform for this segment.")]
+27:         public Transform endPoint;
+28: 
+29:         [Tooltip("Choose Straight line or Curved Bezier arc between startPoint and endPoint.")]
+30:         public PathSegmentType segmentType = PathSegmentType.Straight;
+31: 
+32:         [Header("Curve Settings (If Curved)")]
+33:         [Tooltip("Optional control point Transform to pull the curve toward. If null, uses curveOffset from the midpoint.")]
+34:         public Transform curveControlPoint;
+35: 
+36:         [Tooltip("World-space offset from the segment midpoint when curveControlPoint is not assigned.")]
+37:         public Vector3 curveOffset = new Vector3(0f, 5f, 0f);
+38: 
+39:         [Tooltip("Number of smooth subdivisions for curved segments.")]
+40:         [Range(4, 60)]
+41:         public int curveResolution = 24;
+42: 
+43:         public Vector3 GetControlPointPosition()
+44: 
+<truncated 2321 bytes>
+public float drawSpeed = 40f;
+106: 
+107:         [Header("Dotted Line Settings")]
+108:         [Tooltip("Enable to repeat a dot/dash texture along the line length.")]
+109:         public bool isDottedLine = true;
+110:         [Tooltip("Texture used for dots/dashes. If left empty, a procedural dot texture will be generated automatically.")]
+111:         public Texture2D dotTexture;
+112:         [Tooltip("Tiling multiplier for the dots along the path length.")]
+113:         public float dotDensity = 2f;
+114: 
+115:         [Header("Segments (Point to Point)")]
+116:         public List<PathSegment> segments = new List<PathSegment>();
+117: 
+118:         [Header("Voice Overs")]
+119:         [Tooltip("List of voice-over AudioClips to play sequentially after this Set's line finishes drawing.")]
+120:         public List<AudioClip> voiceOverClips = new List<AudioClip>();
+121: 
+122:         [Header("Events")]
+123:         public UnityEvent OnSetStartDrawing;
+124:         public UnityEvent OnSetFinishedDrawing;
+125: 
+126:         [HideInInspector] public LineRenderer runtimeLineRenderer;
+127:         [HideInInspector] public Material uniqueSetMaterial;
+128:     }
+129: 
+130:     [Header("General Line Settings")]
+131:     [Tooltip("Material used for the LineRenderers. If left empty, uses Unlit/Texture.")]
+132:     [SerializeField] private Material sharedLineMaterial;
+133:     [Tooltip("If true, hides the previous Set's line as soon as the next Set button is clicked.")]
+134:     [SerializeField] private bool hidePreviousSetOnNextClick = true;
+135: 
+136:     [Header("Debugging")]
+137:     [Tooltip("If true, moving waypoint Transforms during Play Mode will instantly update the drawn lines.")]
+138:     [SerializeField] private bool liveUpdateInPlayMode = false;
+139: 
+140:     [Header("Navigation & Next Button")]
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

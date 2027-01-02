@@ -1,0 +1,35 @@
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: rgba(9,14,22,1); }
+  body { font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: rgba(235,242,255,1); -webkit-font-smoothing: antialiased; }
+  .cb-canvas { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: block; background: rgba(9,14,22,1); outline: none; }
+  .cb-overlay { position: fixed; inset: 0; z-index: 10; background: rgba(9,14,22,1) ; display: flex; align-items: center; justify-content: center; transition: opacity 0.45s ease; }
+  .cb-overlay.cb-hide { opacity: 0; pointer-events: none; }
+  .cb-shade { position: absolute; inset: 0; background: transparent; }
+  .cb-view { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.45s ease; }
+  .cb-off { opacity: 0; }
+  .cb-gone { display: none !important; }
+  .cb-intro .cb-media { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .cb-slot { display: flex; align-items: center; justify-content: center; }
+  .cb-slot .cb-media { width: 37.04vh; height: 20.83vh; object-fit: contain; }
+  .cb-icon { height: 12.22vh; width: auto; max-width: calc(12.22vh * 2.2); object-fit: contain; }
+  .cb-spin { animation: cb-spin 2.4s linear infinite; will-change: transform; }
+  .cb-icon.cb-cockpit { position: relative; width: 13.89vh; height: 13.89vh; max-width: none; }
+  .cp-l { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transition: opacity 0.45s ease; }
+  .cp-ring { animation: cb-spin 90s linear infinite; will-change: transform; backface-visibility: hidden; }
+  .cp-flight { animation: cb-spin 12s linear infinite; will-change: transform; backface-visibility: hidden; }
+  .cp-glow { animation: cp-pulse 2.6s ease-in-out infinite alternate; }
+  @keyframes cp-pulse { from { opacity: 0.3; } to { opacity: 0.8; } }
+  .cp-final { opacity: 0; }
+  .cb-cockpit.cp-done .cp-anim { opacity: 0; }
+  .cb-cockpit.cp-done .cp-final { opacity: 1; }
+  @keyframes cb-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .cb-title { margin-top: 3.2vh; font-size: 3.7vh; font-weight: 700; letter-spacing: 0.02em; text-align: center; }
+  .cb-company { margin-top: 0.6vh; font-size: 1.48vh; letter-spacing: 0.25em; text-transform: uppercase; opacity: 0.55; text-align: center; }
+  .cb-topic { margin-top: 2.2vh; max-width: 70vw; font-size: 2.04vh; opacity: 0.85; text-align: center; line-height: 1.35; min-height: 1em; }
+  .cb-bar { position: relative; margin-top: 4vh; width: 42%; height: 0.556vh; min-height: 2px; background: rgba(255,255,255,0.12); border-radius: 0; overflow: hidden; }
+  .cb-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: repeating-linear-gradient(90deg, rgba(76,184,255,1) 0 10px, transparent 10px 14px); border-radius: 0; overflow: hidden; }
+  .cb-shimmer { position: absolute; top: 0; bottom: 0; width: 160px; left: -160px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.45), rgba(255,255,255,0)); animation: cb-sweep 1.6s linear infinite; }
+  @keyframes cb-sweep { from { left: -160px; } to { left: 100%; } }
+  .cb-pct { margin-top: 1.6vh; font-size: 1.67vh; opacity: 0.75; font-variant-numeric: tabular-nums; min-height: 1em; }
+  .cb-msg { margin-top: 2vh; font-size: 1.8vh; color: #ffb4a8; max-width: 70vw; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { .cb-spin { animation-duration: 6s; } .cp-flight { animation-duration: 24s; } .cb-shimmer { display: none; } }
+  .cb-shimmer { display: none; }

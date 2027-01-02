@@ -1,0 +1,11 @@
+{
+  "name": "com.mhcockpit.module-ui",
+  "displayName": "MH Cockpit Module UI",
+  "version": "1.1.0",
+  "unity": "6000.0",
+  "description": "Shared module UI for MH Cockpit training modules: navigation capsule (menu, previous, step indicator, next, pause), module title, slide-in menu drawer with the company logo (progress, home, module list, sound, skip, restart, guide, exit) and the controls guide. Open any scene and run Tools > MH Cockpit > Set Up Module UI: it creates its own canvas and builds everything into the scene.",
+  "dependencies": {
+    "com.unity.ugui": "2.0.0"
+  },
+  "author": { "name": "MH Cockpit" }
+}

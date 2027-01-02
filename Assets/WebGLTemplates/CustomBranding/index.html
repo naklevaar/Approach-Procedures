@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
+    <title>Approach Procedures</title>
+    <link rel="icon" type="image/png" href="TemplateData/favicon.png">
+    <link rel="stylesheet" href="TemplateData/style.css">
+    <link rel="preload" as="image" href="TemplateData/icon.png">
+  </head>
+  <body>
+    <canvas id="unity-canvas" class="cb-canvas" tabindex="-1"></canvas>
+    <div id="cb-overlay" class="cb-overlay">
+      <div class="cb-shade"></div>
+      <div id="cb-load" class="cb-view ">
+        <div id="cb-slot" class="cb-slot"><img id="cb-icon" class="cb-icon" src="TemplateData/icon.png" alt=""></div>
+        <div class="cb-title">Approach Procedures</div>
+        <div class="cb-company">MHC</div>
+        <div class="cb-topic">Interactive 3D Instrument Approach Procedures Training</div>
+        <div class="cb-bar"><div id="cb-fill" class="cb-fill"><div class="cb-shimmer"></div></div></div>
+        <div id="cb-pct" class="cb-pct">0%</div>
+        <div id="cb-msg" class="cb-msg"></div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var MEDIA = '', FULL_FIRST = false, LOOPS = 1, GIF_MS = 100, AUDIO = false, FADE_MS = 450;
+        var SHOW_PCT = true, DOWNLOAD_SHARE = 0.7;
+        var overlay = document.getElementById('cb-overlay'), intro = document.getElementById('cb-intro'), load = document.getElementById('cb-load');
+        var slot = document.getElementById('cb-slot'), icon = document.getElementById('cb-icon'), media = document.getElementById('cb-media');
+        var cpArc = document.getElementById('cp-arc');
+        var fill = document.getElementById('cb-fill'), pct = document.getElementById('cb-pct'), msg = document.getElementById('cb-msg');
+        var target = 0, shown = 0, introDone = !(MEDIA && FULL_FIRST), ready = false, closed = false, sceneSeen = false, mediaStarted = false;
+
+        // loading media (GIF / video): shown only once its first frame is ready (never a blank frame). With
+        // FULL_FIRST it plays full-screen, then moves into the loading screen and keeps playing there. The download
+        // runs in the background the whole time. Any failure falls back to the static icon.
+        function endIntro(now) {
+          if (introDone) return; introDone = true;
+          if (intro) intro.classList.add('cb-off');
+          setTimeout(function () { if (media) slot.appendChild(media); load.classList.remove('cb-off'); maybeClose(); }, now === true ? 0 : FADE_MS);
+        }
+        function useIcon() {
+          if (media) { if (media.pause) media.pause(); if (media.parentNode) media.parentNode.removeChild(media); media = null; }
+          icon.classList.remove('cb-gone'); endIntro(true);
+        }
+        function mediaOn(lenMs) {
+          if (mediaStarted || !media) return; mediaStarted = true;
+          if (!introDone) { intro.classList.remove('cb-off'); setTimeout(endIntro, lenMs * LOOPS); }
+          else { icon.classList.add('cb-gone'); media.classList.remove('cb-gone'); }
+        }
+        if (MEDIA) {
+          var src = media.getAttribute('data-src');
+          if (MEDIA === 'gif') {
+            var probe = new Image(); probe.onload = function () { media.src = src; mediaOn(GIF_MS); }; probe.onerror = useIcon; probe.src = src;
+          } else {
+            media.muted = !AUDIO;
+            media.addEventListener('error', useIcon);
+            media.addEventListener('canplay', function () {
+              var pl = media.play();
+              if (pl && pl.catch) pl.catch(function () { if (!media) return; media.muted = true; media.play().catch(useIcon); });   // browsers block autoplay with sound
+              mediaOn(isFinite(media.duration) && media.duration > 0 ? media.duration * 1000 : 5000);
+            }, { once: true });
+            media.src = src; media.load();
+          }
+          setTimeout(function () { if (!mediaStarted) useIcon(); }, 6000);   // media unreachable: use the icon
+        }
+
+        function frame() {
+          if (closed) return;
+          shown += Math.max(0.0035, (target - shown) * 0.12); if (shown > target) shown = target;
+          fill.style.width = (shown * 100).toFixed(2) + '%';
+          if (cpArc) cpArc.setAttribute('stroke-dasharray', (shown * 100).toFixed(2) + ' 100');
+          if (SHOW_PCT) pct.textContent = Math.round(shown * 100) + '%';
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+
+        function maybeClose() {
+          if (!ready || !introDone || closed) return;
+          target = 1; window.brandingState.ready = true;
+          (function finish() {
+            if (shown < 0.999) { requestAnimationFrame(finish); return; }
+            closed = true; fill.style.width = '100%'; if (SHOW_PCT) pct.textContent = '100%';
+            if (cpArc) cpArc.setAttribute('stroke-dasharray', '100 100');
+            var hide = function () {
+              overlay.classList.add('cb-hide');
+              setTimeout(function () {
+                overlay.style.display = 'none';
+                if (media && media.pause) { media.pause(); media.removeAttribute('src'); media.load(); }   // free the video decoder
+              }, FADE_MS + 50);
+            };
+            // animated cockpit icon: settle on the static app icon, then show the app
+            if (cpArc && !icon.classList.contains('cb-gone')) { icon.classList.add('cp-done'); setTimeout(hide, FADE_MS + 450); }
+            else hide();
+          })();
+        }
+
+        // called by the game (BrandingLoader) while the first scene loads, and when it is on screen
+        window.brandingState = { scene: 0, ready: false, fallback: false };
+        window.brandingSceneProgress = function (p) { sceneSeen = true; window.brandingState.scene = p; target = Math.max(target, DOWNLOAD_SHARE + (1 - DOWNLOAD_SHARE) * p); };
+        window.brandingReady = function () { ready = true; maybeClose(); };
+
+        var canvas = document.getElementById('unity-canvas');
+
+        // the page always fills the window / LMS frame (no full-screen switch)
+        var config = {
+          arguments: [],
+          dataUrl: "Build/{{{ DATA_FILENAME }}}",
+          frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+          workerUrl: "Build/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+          codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+          symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+          productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+          productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+          showBanner: function (m, type) { if (type === 'error') msg.textContent = m; else console.warn(m); }
+        };
+        var script = document.createElement('script');
+        script.src = "Build/{{{ LOADER_FILENAME }}}";
+        script.onload = function () {
+          createUnityInstance(canvas, config, function (p) { target = Math.max(target, p * DOWNLOAD_SHARE); })
+            .then(function (inst) {
+              target = Math.max(target, DOWNLOAD_SHARE);
+              // a build without the startup scene never reports: do not keep the overlay up
+              setTimeout(function () { if (!sceneSeen) { window.brandingState.fallback = true; ready = true; maybeClose(); } }, 15000);
+            })
+            .catch(function (e) { msg.textContent = 'This content could not be started: ' + e; });
+        };
+        script.onerror = function () { msg.textContent = 'This content could not be loaded. Please check your connection and reload.'; };
+        document.body.appendChild(script);
+      })();
+    </script>
+  </body>
+</html>

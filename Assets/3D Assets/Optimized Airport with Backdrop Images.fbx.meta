@@ -1,0 +1,1170 @@
+fileFormatVersion: 2
+guid: 116761cf456a7bf4bac098e72f48f977
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: APAPI Light Emission_1
+    second: {fileID: 2100000, guid: 42c59b5e13fe609478f4b09a8e8fa71c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: APAPI Lights Emission_2
+    second: {fileID: 2100000, guid: 7497dbc8291e11041bdac1b608654ba8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ATLAS_1
+    second: {fileID: 2100000, guid: f68c251fa3f91464495dc0021072fe22, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Aircraft_Body.002
+    second: {fileID: 2100000, guid: fe208d593cb59fa4da840ceab1355316, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Aircraft_Wing
+    second: {fileID: 2100000, guid: b07d551a39132664c96998bd52f42dae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airplane_Exhaust_M
+    second: {fileID: 2100000, guid: 76982b69a269f224e9aad5e818023b03, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Approach Light Blink 25R
+    second: {fileID: 2100000, guid: 0220f413dca60164aa6eed3683b1032e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Approach Lights Blink 07L
+    second: {fileID: 2100000, guid: b3905e8a9dc1a4a42b4498481fc458ed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Approach Lights Blink 07R
+    second: {fileID: 2100000, guid: 13344f33745ec394fa97604d29ec5512, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Approach Lights Blink 25L
+    second: {fileID: 2100000, guid: 865d30915d5d6634e9367a88ffcdd896, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Approach Lights RED 07L
+    second: {fileID: 2100000, guid: 80a6e799d124f9c4bab9d38a37cde21d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Approach Lights RED 25L
+    second: {fileID: 2100000, guid: 44fe951955e5e214ba1a530e988429d0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Approach Lights RED 25R
+    second: {fileID: 2100000, guid: 14a4db3bcfc60ca4790a65a873673be7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Atlas 2M
+    second: {fileID: 2100000, guid: 8326537b3f1a91041a29d1ddbc872d64, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Atlas 2M Fence Emission
+    second: {fileID: 2100000, guid: 1b44d5fe25d67fe48840f5c80826afdc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Atlas 2M_Green Line
+    second: {fileID: 2100000, guid: 4ec517e788e5a7243858fc736d60f141, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Atlas_4
+    second: {fileID: 2100000, guid: d77e37a818f023f4d83aad1cdba4142e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Atlas_4 Emission
+    second: {fileID: 2100000, guid: 0c52db8e92b275b4ba109cf303e5d6d0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BLUE Taxiway Side light
+    second: {fileID: 2100000, guid: 75c80bc77e0ae5e43a6edb097c407aec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Beacon Light Emission
+    second: {fileID: 2100000, guid: 6a3fe303f1bb048458272bdbe04d8b01, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Beacon Light Gradient Emission
+    second: {fileID: 2100000, guid: 5764c1f359e346e4ea03e0a339054de8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Decals
+    second: {fileID: 2100000, guid: f961c9b2b4966f940ad99441a9c860f4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Decals 2.001
+    second: {fileID: 2100000, guid: 3dc71b5bab6a0ef468cf6028a87dbf68, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Decals new
+    second: {fileID: 2100000, guid: fb1944e5860c4ca458d69969c412e095, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Decals.001
+    second: {fileID: 2100000, guid: b768c54eedf1878449b833d33361e12c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Edge lights base Plastic
+    second: {fileID: 2100000, guid: a6c817c20fedc1c4eb51309129c4bba9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GREEN Flush Threshold Lights 07L
+    second: {fileID: 2100000, guid: 816d43c1700429b4282fc5a5e891ab7d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GREEN Flush Threshold Lights 07R
+    second: {fileID: 2100000, guid: 4356545099cea2a44b695ffce20e2240, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GREEN Flush Threshold Lights 25L
+    second: {fileID: 2100000, guid: 8253269c11c1f4945a209cf46033a386, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GREEN Flush Threshold Lights 25R
+    second: {fileID: 2100000, guid: 53cdcb5b2a9415042b86f2e9df2dd680, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GREEN Thresold Lights 07L
+    second: {fileID: 2100000, guid: cd52d44b84953cf4bbe1a1524bde7d22, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GREEN Thresold Lights 07R
+    second: {fileID: 2100000, guid: 6d2b126d6bd5e784c88e3c2ad44d6437, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GREEN Thresold Lights 25L
+    second: {fileID: 2100000, guid: 2fc93f5f68a4b3d4a9d85c518e0aeaad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GREEN Thresold Lights 25R
+    second: {fileID: 2100000, guid: 061749a8750a27846a33f155b69297ea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Glass_Lights
+    second: {fileID: 2100000, guid: 0098d104fd3201a41b9319e7a0b8cfc8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard Lights.Emission_1
+    second: {fileID: 2100000, guid: d433cdca163e1e84a96109b725acc90a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard Lights.Emission_2
+    second: {fileID: 2100000, guid: e598c8f7f66393b4aae25f4360f1055d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: High Beam Lights Emission Main
+    second: {fileID: 2100000, guid: 7af42a3d4d1d3174cb2c1e009082b0be, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jetway Top Light
+    second: {fileID: 2100000, guid: de0a0c70712189b409cca01b0f473363, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Land side image
+    second: {fileID: 2100000, guid: 52056bbe6d56c4544ac222e2f4f96808, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Land side image.001
+    second: {fileID: 2100000, guid: 08394c7f8d004f249accdd20c92e5f56, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MHC White
+    second: {fileID: 2100000, guid: e0e06534e8c3a9941a5bbb127757278f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MLG
+    second: {fileID: 2100000, guid: 381af631e7c9cc14ca2ecd55c4b67633, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Main Glass
+    second: {fileID: 2100000, guid: 9a1b21b10ceca264e9fc9503d0a07d1d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Main Touchdown Lights
+    second: {fileID: 2100000, guid: e56f56818fee07c44bd9b1d324eb2ffa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material
+    second: {fileID: 2100000, guid: 6da5aab28bfec9148a6f6aebdd33601b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material.001
+    second: {fileID: 2100000, guid: c3e221ed4a216ac458cca52a8db37313, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material.002
+    second: {fileID: 2100000, guid: c400b9ce94f8e7f40bccc1e84aa21174, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material.003
+    second: {fileID: 2100000, guid: 707ec76338916a84c91e8dcfb1c4a664, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material.004
+    second: {fileID: 2100000, guid: b1832e5dafd697d418b7ecf97cdc03fd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material.008
+    second: {fileID: 2100000, guid: d96291241c103b54c8de83a5c135e07f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material.011
+    second: {fileID: 2100000, guid: 3c411dd28c1a0a04da28e4e6807e19c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material.012
+    second: {fileID: 2100000, guid: 7451c42e677c4d340835df2df6f3e902, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material.013
+    second: {fileID: 2100000, guid: 60b57b39e8f5fd34aad6b9806eb41971, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material.014
+    second: {fileID: 2100000, guid: 1d52265a457a7b942b302679decf38b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material.015
+    second: {fileID: 2100000, guid: 0556b0d89b84fc84e97ef936cadc3355, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material.016
+    second: {fileID: 2100000, guid: d602c0f5ee5cae74e99037ca7a9df388, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material.017
+    second: {fileID: 2100000, guid: d2f0d532433fa224f865eeb8344b2d79, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material.018
+    second: {fileID: 2100000, guid: 257882f64b0c8e049a4e398ae8ddd5e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NLG .003
+    second: {fileID: 2100000, guid: 64a07a69688fd0d48add6f0b7acae580, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NLG_
+    second: {fileID: 2100000, guid: 374ad468d3afa5b4fa8d54fb629e8915, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Obstacle Marking Light
+    second: {fileID: 2100000, guid: 8096d674f9ebfeb49aecf63831c5b43d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PAPI Lights Emission_1
+    second: {fileID: 2100000, guid: 219afc1b7e3bc3c47886a70847af2459, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PAPI Lights Emission_2
+    second: {fileID: 2100000, guid: e43d5ad1cf605af419b85cab1c411c24, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PAPI Lights Emission_3
+    second: {fileID: 2100000, guid: b6a5d1506ee8998478ef342864333a1e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PAPI Lights Emission_4
+    second: {fileID: 2100000, guid: 8e84604f1467465458146d2583de25d8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PAPI Lights Emission_5
+    second: {fileID: 2100000, guid: b1f80f33b3439c545bdc1b0a3a150caf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PAPI Lights Emission_6
+    second: {fileID: 2100000, guid: ea8820689b177384dbe4f2cb6f193be0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PAPI Lights Emission_7
+    second: {fileID: 2100000, guid: 72250946bf6592246aef180b25ba2965, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PAPI Lights Emission_8
+    second: {fileID: 2100000, guid: ca441e5d5bff09c488df9e64f3aa86c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pedestrian png
+    second: {fileID: 2100000, guid: a4cd4d943c63c3742b9db9cee02745b0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RED Flush Threshold Lights 07L
+    second: {fileID: 2100000, guid: 85c6b01aa57b9374882457c5863766fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RED Flush Threshold Lights 07R
+    second: {fileID: 2100000, guid: 5599ca4fd159e2144a911c4262010d04, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RED Flush Threshold Lights 25L
+    second: {fileID: 2100000, guid: 0f049d7f557c2064cb003215201eeffc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RED Flush Threshold Lights 25R
+    second: {fileID: 2100000, guid: 385200b44cf1a85489c0f039a9ac6580, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RED Threshold Lights near Blastpad 07L
+    second: {fileID: 2100000, guid: 935d212faede6c648a125604ad0700eb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RED Threshold Lights near Blastpad 07R
+    second: {fileID: 2100000, guid: 3f94a483fff8ff742a87e94f2591c721, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RED Threshold Lights near Blastpad 25L
+    second: {fileID: 2100000, guid: 3cdb7733aedcd034da2cca886aa9f97f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RED Threshold Lights near Blastpad 25R
+    second: {fileID: 2100000, guid: ce9229b34d1be754c9961483663de92f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RED Thresold Lights 07L
+    second: {fileID: 2100000, guid: 9792e07340a0d2b4893ddf0c8cce5044, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RED Thresold Lights 07R
+    second: {fileID: 2100000, guid: 16a79092acf36ba4ca048fedb245cf93, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RED Thresold Lights 25L
+    second: {fileID: 2100000, guid: 198cbec49ff0dbd40843e039ed8989e2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RED Thresold Lights 25R
+    second: {fileID: 2100000, guid: a39a5963b84270b42b0d44072e075b1c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: REIL Light bulb
+    second: {fileID: 2100000, guid: d7798b4645229f64d95aa46707f51bdd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rapid Exit Taxiway YELLOW
+    second: {fileID: 2100000, guid: 4efd4b66b0ad003459c139542abc38bc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Runway Edge Flush Lights
+    second: {fileID: 2100000, guid: 080bde206de520a419223879c48af963, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Runway Edhe Light WHITE
+    second: {fileID: 2100000, guid: 6838929b51e2fb64995c6366f3c2cf12, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Runway Edhe Light WHITE(Caution Light)07
+    second: {fileID: 2100000, guid: cfc01b9ff8615154d94afb93b0ffd95c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Runway Edhe Light WHITE(Caution Light)25
+    second: {fileID: 2100000, guid: 8dd6f56237dc3654aa859a89ece93853, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Runway Edhe Light YELLOW(Caution Light)07
+    second: {fileID: 2100000, guid: 2270bf2c5fea05148a9a3dba1a127ea4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Runway Edhe Light YELLOW(Caution Light)25
+    second: {fileID: 2100000, guid: 5f414567f6075ee42b4b89165851bd28, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Runway Holding Position Light - RED
+    second: {fileID: 2100000, guid: 78375b45e54829f4cb62999b202f730d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Stickers
+    second: {fileID: 2100000, guid: 4921b2c19b4788346bf86603006a4faf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Stopway Flush Light 25L
+    second: {fileID: 2100000, guid: 558f47c69d974ca499b1429f2fe3b766, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Stopway Flush Light 25R
+    second: {fileID: 2100000, guid: 91d71a9960dee1047b88a731902abfcf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Stopway Flush Light 70L
+    second: {fileID: 2100000, guid: a5fab36e27a62e449a4f4ce060c00440, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Stopway Flush Light 70R
+    second: {fileID: 2100000, guid: 48a158bc1b091474ba38bf2080a00928, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Stopway Flush Light OFF
+    second: {fileID: 2100000, guid: b66f2bc04592fc444ba59e739a780335, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Taxiway Lights (GREEN)
+    second: {fileID: 2100000, guid: 4efeabeabf6043e4d99c0e33be32ccc8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Taxiway Lights (GREEN) ON AND OFF
+    second: {fileID: 2100000, guid: 81d9e2b1dd64a7f46834eaacfff5daa4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Taxiway Lights (YELLOW)
+    second: {fileID: 2100000, guid: 1560e1341ffaec645a12c123756e9bb4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Taxiway Lights (YELLOW) ON AND OFF
+    second: {fileID: 2100000, guid: 8099a50fd37cd444e8a0bce9865e59e0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VASI Lights Emission_1
+    second: {fileID: 2100000, guid: 017bce472e308894e8e5fd586c1d94cc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VASI Lights Emission_2
+    second: {fileID: 2100000, guid: 5349c08880b37e343a39c3d68a3f1a47, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VASI Lights Emission_3
+    second: {fileID: 2100000, guid: be9d182e4d8502645b0a26195ea64e79, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VASI Lights Emission_4
+    second: {fileID: 2100000, guid: 56f5afbd1e0aa15488108f0cd678a3f0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VASI Lights Emission_5
+    second: {fileID: 2100000, guid: d9669dc55516eb5408805c447b87889d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VASI Lights Emission_6
+    second: {fileID: 2100000, guid: 77c77bb95c2fdd849b6752128b9aca16, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vdgs.001
+    second: {fileID: 2100000, guid: ec3a9fa2c04691a45b11a623a8b8d670, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Visual Signs in Runway
+    second: {fileID: 2100000, guid: 53a4065e6084f184ba9642468338f344, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: White Approach Lights 07L
+    second: {fileID: 2100000, guid: eceaa991b62d70146be9c3485002c061, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: White Approach Lights 07R
+    second: {fileID: 2100000, guid: 881a05e75baf96c4ea63150dd2a57e40, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: White Approach Lights 25L
+    second: {fileID: 2100000, guid: 8b29ac8beb54e2444ba7e23ce36c613f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: White Approach Lights 25R
+    second: {fileID: 2100000, guid: 24bd67d6106befe4a966fcaf5a9e914b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Windows .002
+    second: {fileID: 2100000, guid: b6f97f7135b9f0b448afcc01cbfdc2d7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Windows_
+    second: {fileID: 2100000, guid: fa0b736a6a547624a82874da9744e922, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: YELLOW Threshold Lights near Blastpad 07L
+    second: {fileID: 2100000, guid: 0d012768ffc41c64b96d82c8e6d468e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: YELLOW Threshold Lights near Blastpad 07R
+    second: {fileID: 2100000, guid: 15955acf497cf6f418a067876ca67a90, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: YELLOW Threshold Lights near Blastpad 25L
+    second: {fileID: 2100000, guid: 4931c4f1f51710740994fbab02356a50, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: YELLOW Threshold Lights near Blastpad 25R
+    second: {fileID: 2100000, guid: 5105efdc6d1dc5a47af754acb407bc21, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: atlas 3
+    second: {fileID: 2100000, guid: 43360e7f59a612c4390a1f32bae2aacd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: black
+    second: {fileID: 2100000, guid: 7df3188a0148f1c43a15c34e4153afc2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: decal 1.001
+    second: {fileID: 2100000, guid: f55709df376106a46931de2729a3b0e0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: decal 1.002
+    second: {fileID: 2100000, guid: d126822a68fd0144db1fe656aadb5874, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: decal 3.001
+    second: {fileID: 2100000, guid: f29082cc9a0b511459e3bafca718a149, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: decal 4.001
+    second: {fileID: 2100000, guid: d2d6a8040fd107b4e9e49b052792aeb1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: decal 5.0
+    second: {fileID: 2100000, guid: 6622c3be5661cef4d8e0f50ae2d06079, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: green_light
+    second: {fileID: 2100000, guid: f3b4492c5c3dc8b42bb143e396cd293c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: light_png
+    second: {fileID: 2100000, guid: f5cfb7fe6f02a1346bece19af64994b0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: lock decal
+    second: {fileID: 2100000, guid: 8eb5054006990494080364ff59ac9031, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: nav & logo back_light
+    second: {fileID: 2100000, guid: 318bdb2a6f84aa94790bcc5e128442d9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: normals
+    second: {fileID: 2100000, guid: 0045eeb4bf89a9c45ad479e24a08a31a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: normals.001
+    second: {fileID: 2100000, guid: bf687ca5b642ca741953cf526b6e7f81, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: red_emission.002
+    second: {fileID: 2100000, guid: 666d327c7a6179b4f89dd57e956901a7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: red_glass
+    second: {fileID: 2100000, guid: 60484e5395c6e904eae8fac6fe0ef318, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: red_nav & logo_light
+    second: {fileID: 2100000, guid: b55e122558c98db438fcc1f086c591ee, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: strobe_backlight_blink
+    second: {fileID: 2100000, guid: b403ecc7f9714bf41ad8a366f6e5d4c2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: strobe_backlight_static
+    second: {fileID: 2100000, guid: 5365c56e0b4c72647ab1fba22c60a873, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: strobe_light.001
+    second: {fileID: 2100000, guid: c3cfb75d54b8bf24c847f84f2a4cfeb9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: t
+    second: {fileID: 2100000, guid: 13621bcca8db3b6439d1f12c34d746ac, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: text decal
+    second: {fileID: 2100000, guid: 447502b791cb1434a82f701b3b8e674e, type: 2}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 1_basecolor
+    second: {fileID: 2800000, guid: 14e6992e38e02f643a0dac7a0a6b7d0a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 1_normal
+    second: {fileID: 2800000, guid: 7619bddbd20e3f949b26b1f185b47a36, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: ATLAS 3_DefaultMaterial_AlbedoTransparency
+    second: {fileID: 2800000, guid: cc603324a260c344780a8664cb6d965e, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: ATLAS 3_DefaultMaterial_MetallicSmoothness
+    second: {fileID: 2800000, guid: 72c0d18fe74b43448ba5d8d7497bbe8e, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: ATLAS 3_DefaultMaterial_Normal
+    second: {fileID: 2800000, guid: 4553e1d3c69b440468a838d4c3635962, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: ATLAS Plane_DefaultMaterial_AlbedoTransparency
+    second: {fileID: 2800000, guid: 07c4c7a420b491d488198db90de524e5, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: ATLAS Plane_DefaultMaterial_MetallicSmoothness
+    second: {fileID: 2800000, guid: a86984af90629e640beac5cc7565f2da, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: ATLAS Plane_DefaultMaterial_Normal
+    second: {fileID: 2800000, guid: 9aa40611ae6b16a419c2b8a350e1cf9e, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Aircraft trimsheet wings coloring_Material.001_AlbedoTransparency
+    second: {fileID: 2800000, guid: 4e3969e6994e8b94e9419858831c556b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Aircraft trimsheet wings coloring_Material_AlbedoTransparency
+    second: {fileID: 2800000, guid: efceba41cce93d343a1209833acea575, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Aircraft trimsheet wings plane_Material_Emission
+    second: {fileID: 2800000, guid: 43f55c35439478d4e8723eb7fd43a543, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Aircraft trimsheet wings plane_Material_MetallicSmoothness
+    second: {fileID: 2800000, guid: bcc34776da008cf4a9ff73505b8cbe9b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Aircraft trimsheet wings plane_Material_Normal
+    second: {fileID: 2800000, guid: 709e5ce9f536f3c419b40bf16e71a107, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Aircraft trimsheet_DefaultMaterial_MetallicSmoothness
+    second: {fileID: 2800000, guid: dad9baf8150805946ad8c5a7c02a5aba, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Aircraft trimsheet_DefaultMaterial_Normal
+    second: {fileID: 2800000, guid: 5d984cdbdd6da304ea4690c10aefce83, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Airplane Decals_Decals 2_AlbedoTransparency
+    second: {fileID: 2800000, guid: 8b0a4270d82f50d43998fc6b41e39327, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Airplane Decals_Decals 2_MetallicSmoothness
+    second: {fileID: 2800000, guid: d36c4f8628d27c84b8809eeb49750145, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Airplane Decals_Decals_AlbedoTransparency
+    second: {fileID: 2800000, guid: 3a1a7f3d49f8c7c4c8dad1473ab41811, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Airplane Decals_Decals_MetallicSmoothness
+    second: {fileID: 2800000, guid: c50c03877b2fe72429451e8eb8b20f8e, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Airplane exhaust_Airplane_Exhaust_M_AlbedoTransparency
+    second: {fileID: 2800000, guid: 3720582e8aae08a43ba6e92c24eba39a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Airplane exhaust_Airplane_Exhaust_M_MetallicSmoothness
+    second: {fileID: 2800000, guid: 13fc2288f67211c4d83d3d55a9e5f9d7, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Atlas_2_Grass__Roads_and_Wall_M_AlbedoTransparency 2
+    second: {fileID: 2800000, guid: ab990845be9dfe340aa91f6616598aa0, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Atlas_2_Grass__Roads_and_Wall_M_MetallicSmoothness
+    second: {fileID: 2800000, guid: 7d58e9d223a245d4697e3eafd7fa1f00, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Atlas_2_Grass__Roads_and_Wall_M_Normal
+    second: {fileID: 2800000, guid: bd57f532d62c94240a1f68f4d30b36eb, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Base Mesh_Grass__Roads_and_Wall_M_AlbedoTransparency
+    second: {fileID: 2800000, guid: 84860639d3cb1724794ddb9a21775a4b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Base Mesh_Grass__Roads_and_Wall_M_MetallicSmoothness
+    second: {fileID: 2800000, guid: fa82f5df51aa34a4f849a2cbc11da0c2, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Base Mesh_Grass__Roads_and_Wall_M_Normal
+    second: {fileID: 2800000, guid: 76fbfa0d7b22e0d49872ec35a61e6d53, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: ChatGPT Image May 14, 2026, 06_08_16 PM (1)
+    second: {fileID: 2800000, guid: 5394b0f66930b914ca4437c51684e8db, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: ChatGPT Image May 14, 2026, 06_14_02 PM
+    second: {fileID: 2800000, guid: 9c51dd8799b8c434dbff7c4bfdf2f319, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Cinematic Modern Airport Terminal at Night
+    second: {fileID: 2800000, guid: ace83b3f6ae3df5458f8efbfafe72a56, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: DECALS Final
+    second: {fileID: 2800000, guid: 50af20b91c907174c937a8b07213b31f, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Decals
+    second: {fileID: 2800000, guid: 885bb185cf495b24f89bbeb1428674c5, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Engine and Casing_Material.003_AlbedoTransparency
+    second: {fileID: 2800000, guid: ab23d3c80a449404994da3e93aad16b0, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Engine and Casing_Material.003_MetallicSmoothness
+    second: {fileID: 2800000, guid: e326374c8bf13dc4b9088d4e9903eb12, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Engine and Casing_Material.003_Normal
+    second: {fileID: 2800000, guid: e42f89157a3b637498b928f1e72af471, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: MH Cockpit_black
+    second: {fileID: 2800000, guid: 60567392a082faa4a866d0a66a70378f, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: MH Wing white
+    second: {fileID: 2800000, guid: 36f16d2f92d7b984c9d97a71d58dfc09, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: MLG Trimsheet_Material.004_AlbedoTransparency
+    second: {fileID: 2800000, guid: e6b8a994f77d13843a6c132468738bb6, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: MLG Trimsheet_Material.004_MetallicSmoothness
+    second: {fileID: 2800000, guid: 782cb5068d69d5947a53176515052c73, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: MLG Trimsheet_Material.004_Normal
+    second: {fileID: 2800000, guid: 8c2e1b9c1a511b545871ea006a1a66b0, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Modern Air Traffic Control Lobby
+    second: {fileID: 2800000, guid: d8bdc1f7ae5ee6f4f9f86ac85fb61316, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Modern Airport Operations Center
+    second: {fileID: 2800000, guid: 968994fbf18d9cd4189f6d0eb6587c46, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: NLG trimsheet_Material.004_AlbedoTransparency
+    second: {fileID: 2800000, guid: 872454b43312e8f48bc273ddd3f5f230, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: NLG trimsheet_Material.004_MetallicSmoothness
+    second: {fileID: 2800000, guid: 6d4dec09171264f4194e17ddec77d7d0, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: NLG trimsheet_Material.004_Normal
+    second: {fileID: 2800000, guid: b29198bf6b028a149ad0c58645b90229, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Pedestrian Png
+    second: {fileID: 2800000, guid: e821724a31aa07f4587497bc24f21559, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Perforated Capsule Rail Normal Map
+    second: {fileID: 2800000, guid: 4a51f5567eae6644b9f9ae5544fe6c73, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Ultra-Modern Airport Operations Center
+    second: {fileID: 2800000, guid: 42b7f8573e4e77648a467767c569e4c9, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Vdgs basecolor
+    second: {fileID: 2800000, guid: 12b76f829ba7eaa4caa0954308911baa, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Visual Board Textures_Changed
+    second: {fileID: 2800000, guid: f8237a7859d87844c91033f6625259f4, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: WERT
+    second: {fileID: 2800000, guid: 5dd09044afa216540bfdc7eb1c875ac6, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: WhatsApp Image 2026-10-08 at 5.42.11 PM
+    second: {fileID: 2800000, guid: 3ddfbc3a1723c7c42962cb3266d87922, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: decals mesh_decal 1_AlbedoTransparency
+    second: {fileID: 2800000, guid: 8f874a04bf8a5dd42b72acc87d1d7b02, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: decals mesh_decal 1_Normal
+    second: {fileID: 2800000, guid: e183eb3637c656246b74b21ee4c24b10, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: decals mesh_decal 2_AlbedoTransparency
+    second: {fileID: 2800000, guid: 050ff7e09cb1a074f98144c5ce1110f2, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: decals mesh_decal 2_Normal
+    second: {fileID: 2800000, guid: 133e84b1f3de2994786897ad097b7bbd, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: decals mesh_decal 3_AlbedoTransparency
+    second: {fileID: 2800000, guid: aeb0c5fb1fe538f4783bc161de415a76, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: decals mesh_decal 3_Normal
+    second: {fileID: 2800000, guid: 768cb5206fbd8ab499c589eb6c066d94, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: decals mesh_decal 4_AlbedoTransparency
+    second: {fileID: 2800000, guid: dd86ab3f1ac857149966e9665c9ce182, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: decals mesh_decal 4_Normal
+    second: {fileID: 2800000, guid: 1b7277a76e6e26a43acc12de59189dc9, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: decals mesh_decal 5_AlbedoTransparency
+    second: {fileID: 2800000, guid: 74d2bba942e224941a115127dfda462d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: decals mesh_decal 5_Normal
+    second: {fileID: 2800000, guid: b87f4cd94e8a513429e78702b250e81d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: decals words
+    second: {fileID: 2800000, guid: 3a29928e29a38ad4aa79ae8cb9b714f5, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: main_all_textures_albedo
+    second: {fileID: 2800000, guid: b95d3566c67a8e14fac2da6c0eed34d0, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: push_here_decal_1080x1080
+    second: {fileID: 2800000, guid: 0b8cf921304ee5c40b53f8e4c19c78aa, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: strobe light_strobe_light_AlbedoTransparency
+    second: {fileID: 2800000, guid: a8783f279760da0408efa2cdfd8f17ba, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: strobe light_strobe_light_MetallicSmoothness
+    second: {fileID: 2800000, guid: 5947cfa887f4f9643bdc756698542a0c, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: strobe light_strobe_light_Normal
+    second: {fileID: 2800000, guid: 75a29bda12100714cab250abd636e359, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: tailable_2_AlbedoTransparency
+    second: {fileID: 2800000, guid: bb1cfb6ccb7aa1f4d9c052f1b7f303c7, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: tailable_2_MetallicSmoothness
+    second: {fileID: 2800000, guid: 2b0e1a9bdc3f6ee468a9ce022f12a38b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: tailable_2_Normal
+    second: {fileID: 2800000, guid: 2f0df8db7512d60478cde3ff00d1e112, type: 3}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

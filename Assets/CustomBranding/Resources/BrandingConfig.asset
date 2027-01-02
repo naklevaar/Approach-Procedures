@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1fd0d8f656ef6c6499299da45c0fe7ee, type: 3}
+  m_Name: BrandingConfig
+  m_EditorClassIdentifier: Assembly-CSharp::CustomBranding.BrandingConfig
+  companyName: MHC
+  productName: Approach Procedures
+  loadingTopic: Interactive 3D Instrument Approach Procedures Training
+  mediaType: 0
+  mediaFullScreenFirst: 1
+  customIcon: {fileID: 2800000, guid: 8bd4505bd680f5c4ea8e1fa6a9a667db, type: 3}
+  spinIcon: 0
+  cockpitIcon: 0
+  cockpitEmblem: {fileID: 0}
+  cpPlate: {fileID: 0}
+  cpRing: {fileID: 0}
+  cpArc: {fileID: 0}
+  cpGlow: {fileID: 0}
+  cpEmblem: {fileID: 0}
+  cpFlight: {fileID: 0}
+  cpTint: {r: 0.89, g: 0.22, b: 0.24, a: 1}
+  videoSourcePath: 
+  hasVideo: 0
+  videoFile: 
+  videoAudio: 0
+  gifSourcePath: 
+  hasGif: 0
+  gifSheetFile: 
+  gifFrames: 0
+  gifColumns: 0
+  gifRows: 0
+  gifFrameWidth: 0
+  gifFrameHeight: 0
+  gifDelays: []
+  gifDuration: 0
+  gifLoops: 1
+  background: {fileID: 0}
+  backgroundColor: {r: 0.035, g: 0.055, b: 0.085, a: 1}
+  accentColor: {r: 0.3, g: 0.72, b: 1, a: 1}
+  barBackColor: {r: 1, g: 1, b: 1, a: 0.12}
+  textColor: {r: 0.92, g: 0.95, b: 1, a: 1}
+  barStyle: 2
+  barWidth: 0.42
+  barHeight: 6
+  barShimmer: 1
+  showPercentage: 1
+  font: {fileID: 0}
+  titleSize: 40
+  topicSize: 22
+  percentSize: 18
+  loadingIcon: {fileID: 2800000, guid: 8bd4505bd680f5c4ea8e1fa6a9a667db, type: 3}
+  fadeTime: 0.45
+  minimumLoadingTime: 0.8

@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e235a2ff50b01c40845edbf94908872, type: 3}
+  m_Name: Slide_002
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialFramework.Data.SlideDefinition
+  slideId: Slide_002
+  previousSlide: {fileID: 11400000, guid: 436cc0d5705d8664e97ce3f4e419277b, type: 2}
+  nextSlide: {fileID: 11400000, guid: 0cf33ed9a8859544b90217d1016456d4, type: 2}
+  panelsToEnable:
+  - Slide2linedraw
+  - Main Camera
+  - Slide02_start_button
+  - 
+  - point 2_1
+  - point 1_67
+  panelsToDisable:
+  - 1st Page UI
+  - Camera
+  - Filler_Flight Final
+  defaultInstruction: 
+  nextButtonRule: 0
+  baselineStateOverrides: []
+  actions:
+  - rid: 4899792830108270711
+  - rid: 6995616642570649837
+  references:
+    version: 2
+    RefIds:
+    - rid: 4899792830108270711
+      type: {class: CameraAction, ns: TutorialFramework.Actions, asm: Assembly-CSharp}
+      data:
+        waitForCompletion: 1
+        trackingMode: 1
+        targetObjectId: 
+        targetCenterOffset: {x: 0, y: 0.25, z: 0}
+        autoCalculateOffset: 1
+        customFollowOffset: {x: 0, y: 0, z: 0}
+        trackingSmoothSpeed: 5
+        fieldOfView: 60.000004
+        freezeYRotation: 1
+        freezeXRotation: 0
+        freezeZRotation: 0
+        freezeYPosition: 0
+        cameraAnchorId: 
+        targetPosition: {x: 310.26303, y: 1636.0353, z: -3928.6243}
+        targetRotation: {x: 27.708021, y: 0.9623922, z: -0.0006241807}
+        duration: 1.2
+        easeType: 10
+        enableFreeLook: 0
+        objectsToEnable: []
+        objectsToDisable: []
+        objectsToEnableOnComplete: []
+        objectsToDisableOnComplete: []
+        freeLookSensitivity: 0.15
+        freeLookSmoothSpeed: 8
+        freeLookMinX: -60
+        freeLookMaxX: 60
+        freeLookMinY: -90
+        freeLookMaxY: 90
+    - rid: 6995616642570649837
+      type: {class: ArrivalSequenceAction, ns: TutorialFramework.Actions, asm: Assembly-CSharp}
+      data:
+        waitForCompletion: 1
+        aircraftId: Low_Poly_Flight (2)
+        startButtonId: Slide02_start_button
+        startAnimState: Start_to_IAF
+        arrowObjectId: Arrow_2
+        circleLineId: circle_drawer
+        circleRadius: 360
+        circleDrawDuration: 2
+        labelObjectId: 25_NM
+        uiImageId: MSA
+        viewAId: Cam_1
+        viewBId: Cam_2
+        viewCId: Cam_3
+        cameraTransitionDuration: 1.2
+        segments:
+        - buttonId: Button2_1
+          animatorStateName: IAF_to_IF
+          cameraViewId: 1st_point
+          cameraTransitionDuration: 0
+        - buttonId: Button2_2
+          animatorStateName: IF_to_Final
+          cameraViewId: 2nd_point
+          cameraTransitionDuration: 0
+        - buttonId: Button2_3
+          animatorStateName: Final_to_Missed
+          cameraViewId: 3rd_point
+          cameraTransitionDuration: 0
+        - buttonId: Button2_4
+          animatorStateName: Missed_to_missed_proc
+          cameraViewId: Cam_3
+          cameraTransitionDuration: 0
+        flightPathRendererId: Slide2linedraw
+        holdBeforeArrow: 0.3
+        holdAfterLabel: 1.5
+        holdAtViewB: 3
+        holdAfterLines: 0.3
+        holdAfterAllSegments: 0.5
+        postAnimationDelay: 0.2
+        holdAfterSegmentCamera: 0.3
+        instructionText: Watch the arrival, then step through each segment.
+        objectsToEnableOnSuccess: []
+        objectsToDisableOnSuccess: []

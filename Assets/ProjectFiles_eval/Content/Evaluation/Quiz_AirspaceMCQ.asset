@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39952e09e405b3c439ec3af08c12bcf7, type: 3}
+  m_Name: Quiz_AirspaceMCQ
+  m_EditorClassIdentifier: Assembly-CSharp::ATS.Data.MCQQuizData
+  quizTitle: "Airspace \u2014 MCQ"
+  quizSubtitle: "Air Law \xB7 Airspace Topic"
+  questions:
+  - {fileID: 11400000, guid: 702a9237b4fe22649b42b58963d41448, type: 2}
+  - {fileID: 11400000, guid: 13fbb258a95ed8a468c2ec838d0c3ad8, type: 2}
+  - {fileID: 11400000, guid: 2077689b6fad4c24b89c768e458054bc, type: 2}
+  - {fileID: 11400000, guid: c8fa10d922239f1458e88bbd46db0f63, type: 2}
+  - {fileID: 11400000, guid: 1b3b47dc65282864d9030175fafbaa10, type: 2}
+  - {fileID: 11400000, guid: c7adb7b70142af0479da9726e2373f09, type: 2}
+  - {fileID: 11400000, guid: 3dcc01882a1409f4394234f4dc571a1a, type: 2}
+  - {fileID: 11400000, guid: 7ad279441df039d45b2d06befdd79eb7, type: 2}
+  - {fileID: 11400000, guid: d307eb4ec245d6d469d5de4fe605b899, type: 2}
+  - {fileID: 11400000, guid: 66f18f62cbf5d054fa1b1d4b75368196, type: 2}

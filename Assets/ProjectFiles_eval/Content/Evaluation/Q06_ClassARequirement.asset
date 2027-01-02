@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7dad1477cb49e81478237ac8f9d5c274, type: 3}
+  m_Name: Q06_ClassARequirement
+  m_EditorClassIdentifier: Assembly-CSharp::ATS.Data.MCQQuestionData
+  sectionTitle: 'Section 1: Airspace Classes'
+  questionText: 'In general, what is the main factor that dictates the design of
+    an instrument
+
+    procedure?'
+  optionA: The availability of navigation aids.
+  optionB: Airspace restrictions.
+  optionC: The terrain surrounding the aerodrome.
+  correctAnswer: 2
+  explanation: Pilots must be on an IFR flight plan to fly in Class A airspace.

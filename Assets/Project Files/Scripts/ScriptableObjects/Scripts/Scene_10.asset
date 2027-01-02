@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e235a2ff50b01c40845edbf94908872, type: 3}
+  m_Name: Scene_10
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialFramework.Data.SlideDefinition
+  slideId: Slide_010
+  previousSlide: {fileID: 11400000, guid: f7cbc0119d191304ba7f5892344aaba7, type: 2}
+  nextSlide: {fileID: 11400000, guid: 9f98fb9c00f16ae4ea4772ac2b5e8b57, type: 2}
+  panelsToEnable:
+  - Scene 11_buttons
+  - VHP1
+  - SequentialPathSetController
+  panelsToDisable:
+  - Low Poly Filler Flight_2
+  - Scene09_Lines_sprites
+  - Yellow_line_sprite
+  - Red_line_sprite
+  - Green_line_sprite
+  defaultInstruction: 
+  nextButtonRule: 0
+  baselineStateOverrides: []
+  actions:
+  - rid: 6995616709856985154
+  - rid: -2
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 6995616709856985154
+      type: {class: CameraAction, ns: TutorialFramework.Actions, asm: Assembly-CSharp}
+      data:
+        waitForCompletion: 1
+        trackingMode: 1
+        targetObjectId: 
+        targetCenterOffset: {x: 0, y: 0.25, z: 0}
+        autoCalculateOffset: 1
+        customFollowOffset: {x: 0, y: 0, z: 0}
+        trackingSmoothSpeed: 5
+        fieldOfView: 60
+        freezeYRotation: 1
+        freezeXRotation: 0
+        freezeZRotation: 0
+        freezeYPosition: 0
+        cameraAnchorId: 
+        targetPosition: {x: 511, y: 494, z: -2567}
+        targetRotation: {x: 47.700005, y: 0.00001001358, z: 0}
+        duration: 1.2
+        easeType: 10
+        enableFreeLook: 0
+        objectsToEnable: []
+        objectsToDisable: []
+        objectsToEnableOnComplete: []
+        objectsToDisableOnComplete: []
+        freeLookSensitivity: 0.15
+        freeLookSmoothSpeed: 8
+        freeLookMinX: -60
+        freeLookMaxX: 60
+        freeLookMinY: -90
+        freeLookMaxY: 90

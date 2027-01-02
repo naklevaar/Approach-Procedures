@@ -1,0 +1,800 @@
+using UnityEngine;
+
+namespace ATPL.Core
+{
+    public class ATPL_CameraController : MonoBehaviour
+    {
+        [Header("Target Tracking")]
+        [SerializeField] private Transform aircraftTarget;
+        [SerializeField] private Camera targetCamera;
+
+        [Header("Multi-Camera Rig Support (Optional)")]
+        [SerializeField] private Camera cockpitCamera;
+        [SerializeField] private Camera sideCamera;
+        [SerializeField] private Camera topCamera;
+
+        [Header("Cockpit First-Person POV Settings")]
+        [SerializeField] private float cockpitForwardDistance = 8.5f; // Places camera right at the nose/windshield
+        [SerializeField] private float cockpitHeightOffset = 2.2f;    // Eye-level above fuselage center
+        [SerializeField] private float cockpitDownwardPitch = 3.0f;   // 3-degree downward sight picture
+
+        [Header("Side Profile Static Transform (Inspector Controlled)")]
+        [Tooltip("Fixed position for side profile camera (Static, does NOT follow plane)")]
+        [SerializeField] private Vector3 sideProfileStaticPosition = new Vector3(8f, 320f, 1200f);
+        [Tooltip("Fixed Euler rotation for side profile camera (Framing 3-degree glidepath and runway)")]
+        [SerializeField] private Vector3 sideProfileStaticEuler = new Vector3(8f, -115f, 0f);
+
+        [Header("Side View Camera Drag Panning (Pilot Feature)")]
+        [Tooltip("Sensitivity for horizontal mouse drag panning in side view")]
+        [SerializeField] private float sideCamPanSensitivity = 2.0f;
+        [Tooltip("Maximum horizontal pan distance in world units")]
+        [SerializeField] private float sideCamPanLimit = 4000f;
+        [Tooltip("Current horizontal pan offset (live Inspector adjustable)")]
+        [SerializeField] private float sideCamPanOffset = 0f;
+        public float SideCamPanOffset { get => sideCamPanOffset; set => sideCamPanOffset = value; }
+
+        private Vector3 lastMousePosition;
+        private bool isDraggingSideCam = false;
+
+        [Header("Top Radar Settings (Oxford ATPL Placement)")]
+        [SerializeField] private Vector3 topRadarPosition = new Vector3(-535f, 7540f, 2159f);
+        [SerializeField] private Quaternion topRadarRotation = new Quaternion(0.6946584f, 0f, 0f, 0.7193398f);
+
+        [Header("Transition Smoothing")]
+        [SerializeField] private float transitionSpeed = 4.0f;
+        [SerializeField] private ATPLCameraView currentView = ATPLCameraView.Cockpit;
+
+        private Vector3 desiredPosition;
+        private Quaternion desiredRotation;
+        private bool isTransitioning = false;
+
+        public ATPLCameraView CurrentView => currentView;
+        public Vector3 SideProfileStaticPosition { get => sideProfileStaticPosition; set => sideProfileStaticPosition = value; }
+        public Vector3 SideProfileStaticEuler { get => sideProfileStaticEuler; set => sideProfileStaticEuler = value; }
+
+        private void Awake()
+        {
+            if (targetCamera == null)
+            {
+                targetCamera = Camera.main != null ? Camera.main : GetComponent<Camera>();
+            }
+            FindAircraftIfMissing();
+        }
+
+        public void SetAircraftTarget(Transform target)
+        {
+            aircraftTarget = target;
+            if (currentView == ATPLCameraView.Cockpit)
+            {
+                CalculateViewTransforms();
+                if (cockpitCamera != null)
+                {
+                    cockpitCamera.transform.position = desiredPosition;
+                    cockpitCamera.transform.rotation = desiredRotation;
+                }
+                else if (targetCamera != null)
+                {
+                    targetCamera.transform.position = desiredPosition;
+                    targetCamera.transform.rotation = desiredRotation;
+                }
+            }
+        }
+
+        public void FindAircraftIfMissing()
+        {
+            if (aircraftTarget == null)
+            {
+                GameObject plane = GameObject.Find("Low Poly Filler Flight");
+                if (plane == null) plane = GameObject.Find("Low Poly Filler Flight (5)");
+                if (plane != null) aircraftTarget = plane.transform;
+            }
+        }
+
+        public void ResetSideCamPan()
+        {
+            sideCamPanOffset = 0f;
+            isDraggingSideCam = false;
+        }
+
+        private void Update()
+        {
+            HandleSideCamDragPan();
+        }
+
+        private bool isPointerDownOverUI = false;
+
+        private bool IsPointerOverUIOrSlider()
+        {
+            if (UnityEngine.EventSystems.EventSystem.current != null)
+            {
+                if (UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject() ||
+                    UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject != null)
+                {
+                    return true;
+                }
+            }
+
+            Vector2 mousePos = Input.mousePosition;
+
+            // Check all active Sliders in the scene to guarantee panning is blocked when touching any slider
+            var sliders = FindObjectsByType<UnityEngine.UI.Slider>(FindObjectsSortMode.None);
+            foreach (var sl in sliders)
+            {
+                if (sl != null && sl.gameObject.activeInHierarchy)
+                {
+                    RectTransform rt = sl.GetComponent<RectTransform>();
+                    if (rt != null && RectTransformUtility.RectangleContainsScreenPoint(rt, mousePos))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            // Check Interactive Drawer right panel
+            var drawerObj = GameObject.Find("InteractiveDrawer");
+            if (drawerObj != null && drawerObj.activeInHierarchy)
+            {
+                RectTransform dRt = drawerObj.GetComponent<RectTransform>();
+                if (dRt != null && RectTransformUtility.RectangleContainsScreenPoint(dRt, mousePos))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void HandleSideCamDragPan()
+        {
+            if (currentView != ATPLCameraView.SideProfile)
+            {
+                isDraggingSideCam = false;
+                isPointerDownOverUI = false;
+                return;
+            }
+
+            bool mouseDown = Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1) || Input.GetMouseButtonDown(2);
+            bool mouseHeld = Input.GetMouseButton(0) || Input.GetMouseButton(1) || Input.GetMouseButton(2);
+            bool mouseUp = Input.GetMouseButtonUp(0) || Input.GetMouseButtonUp(1) || Input.GetMouseButtonUp(2);
+
+            if (mouseDown)
+            {
+                if (IsPointerOverUIOrSlider())
+                {
+                    isPointerDownOverUI = true;
+                    isDraggingSideCam = false;
+                    return;
+                }
+
+                isPointerDownOverUI = false;
+                isDraggingSideCam = true;
+                lastMousePosition = Input.mousePosition;
+            }
+            else if (mouseHeld)
+            {
+                if (isPointerDownOverUI || IsPointerOverUIOrSlider())
+                {
+                    isDraggingSideCam = false;
+                    return;
+                }
+
+                if (isDraggingSideCam)
+                {
+                    Vector3 delta = Input.mousePosition - lastMousePosition;
+                    lastMousePosition = Input.mousePosition;
+
+                    sideCamPanOffset -= delta.x * sideCamPanSensitivity;
+                    sideCamPanOffset = Mathf.Clamp(sideCamPanOffset, -sideCamPanLimit, sideCamPanLimit);
+                    isTransitioning = false;
+                }
+            }
+            else if (mouseUp)
+            {
+                isDraggingSideCam = false;
+                isPointerDownOverUI = false;
+            }
+        }
+
+        private void Start()
+        {
+            SetCameraView(currentView, true);
+        }
+
+        public void MoveToCustomTransform(Vector3 pos, Quaternion rot)
+        {
+            currentView = ATPLCameraView.Custom;
+            desiredPosition = pos;
+            desiredRotation = rot;
+
+            if (cockpitCamera != null && sideCamera != null && topCamera != null)
+            {
+                cockpitCamera.gameObject.SetActive(false);
+                sideCamera.gameObject.SetActive(false);
+                topCamera.gameObject.SetActive(true);
+                topCamera.transform.position = pos;
+                topCamera.transform.rotation = rot;
+                return;
+            }
+
+            if (targetCamera != null)
+            {
+                targetCamera.transform.position = pos;
+                targetCamera.transform.rotation = rot;
+                isTransitioning = false;
+            }
+        }
+
+        public void SetIntroCameraTransform(Vector3 pos, Quaternion rot)
+        {
+            currentView = ATPLCameraView.Intro;
+            desiredPosition = pos;
+            desiredRotation = rot;
+
+            if (cockpitCamera != null && sideCamera != null && topCamera != null)
+            {
+                cockpitCamera.gameObject.SetActive(false);
+                topCamera.gameObject.SetActive(false);
+                sideCamera.gameObject.SetActive(true);
+                sideCamera.transform.position = pos;
+                sideCamera.transform.rotation = rot;
+                return;
+            }
+
+            if (targetCamera != null)
+            {
+                targetCamera.transform.position = pos;
+                targetCamera.transform.rotation = rot;
+                isTransitioning = false;
+            }
+        }
+
+        public void SetCameraView(ATPLCameraView view, bool immediate = false)
+        {
+            if (currentView != view)
+            {
+                sideCamPanOffset = 0f;
+            }
+            currentView = view;
+            CalculateViewTransforms();
+
+            // If user has 3 dedicated cameras assigned, toggle them
+            if (cockpitCamera != null && sideCamera != null && topCamera != null)
+            {
+                cockpitCamera.gameObject.SetActive(view == ATPLCameraView.Cockpit);
+                sideCamera.gameObject.SetActive(view == ATPLCameraView.SideProfile);
+                topCamera.gameObject.SetActive(view == ATPLCameraView.TopRadar);
+
+                if (immediate)
+                {
+                    if (view == ATPLCameraView.SideProfile)
+                    {
+                        sideCamera.transform.position = desiredPosition;
+                        sideCamera.transform.rotation = desiredRotation;
+                    }
+                    else if (view == ATPLCameraView.TopRadar)
+                    {
+                        topCamera.transform.position = desiredPosition;
+                        topCamera.transform.rotation = desiredRotation;
+                    }
+                    else if (view == ATPLCameraView.Cockpit)
+                    {
+                        cockpitCamera.transform.position = desiredPosition;
+                        cockpitCamera.transform.rotation = desiredRotation;
+                    }
+                    isTransitioning = false;
+                }
+                else
+                {
+                    isTransitioning = true;
+                }
+                return;
+            }
+
+            if (immediate && targetCamera != null)
+            {
+                targetCamera.transform.position = desiredPosition;
+                targetCamera.transform.rotation = desiredRotation;
+                isTransitioning = false;
+            }
+            else
+            {
+                isTransitioning = true;
+            }
+        }
+
+        private void CalculateViewTransforms()
+        {
+            switch (currentView)
+            {
+                case ATPLCameraView.Cockpit:
+                    var s16Cockpit = FindFirstObjectByType<Slide16_RNAVBasicTController>();
+                    var s15Cockpit = FindFirstObjectByType<Slide15_MissedApproachSegmentsController>();
+                    var s14Cockpit = FindFirstObjectByType<Slide14_TrackReversalsController>();
+                    var s13Cockpit = FindFirstObjectByType<Slide13_MinimaDatumStackerController>();
+                    var s12Cockpit = FindFirstObjectByType<Slide12_FiveApproachSegmentsController>();
+                    var s11Cockpit = FindFirstObjectByType<Slide11_StandardTerminalArrivalController>();
+                    var s10Cockpit = FindFirstObjectByType<Slide10_NavigationAidsFixesTolerancesController>();
+                    var s09Cockpit = FindFirstObjectByType<Slide09_ProcedureDesignCharacteristicsController>();
+                    var s8Cockpit = FindFirstObjectByType<Slide08_ApproachBanController>();
+                    var s7Cockpit = FindFirstObjectByType<Slide07_CirclingApproachesController>();
+                    var s6Cockpit = FindFirstObjectByType<Slide06_PrecisionCategoriesController>();
+                    var s5Cockpit = FindFirstObjectByType<Slide05_ILSGlideslopeController>();
+                    var s2Cockpit = FindFirstObjectByType<Slide02_StraightInAndMinimaController>();
+                    var s1Cockpit = FindFirstObjectByType<Slide01_ProblemFramingController>();
+
+                    if (s16Cockpit != null && s16Cockpit.IsSlide16Active)
+                    {
+                        desiredPosition = s16Cockpit.GetActiveCockpitViewPosition();
+                        desiredRotation = Quaternion.Euler(s16Cockpit.GetActiveCockpitViewEuler());
+                        isTransitioning = false;
+                    }
+                    else if (s15Cockpit != null && s15Cockpit.IsSlide15Active)
+                    {
+                        desiredPosition = s15Cockpit.GetActiveCockpitViewPosition();
+                        desiredRotation = Quaternion.Euler(s15Cockpit.GetActiveCockpitViewEuler());
+                        isTransitioning = false;
+                    }
+                    else if (s14Cockpit != null && s14Cockpit.IsSlide14Active)
+                    {
+                        desiredPosition = s14Cockpit.GetActiveCockpitViewPosition();
+                        desiredRotation = Quaternion.Euler(s14Cockpit.GetActiveCockpitViewEuler());
+                        isTransitioning = false; // Directly track scale 2000 aircraft cockpit
+                    }
+                    else if (s13Cockpit != null && s13Cockpit.IsSlide13Active)
+                    {
+                        desiredPosition = s13Cockpit.GetActiveCockpitViewPosition();
+                        desiredRotation = Quaternion.Euler(s13Cockpit.GetActiveCockpitViewEuler());
+                        isTransitioning = false; // Directly track scale 2000 aircraft cockpit
+                    }
+                    else if (s12Cockpit != null && s12Cockpit.IsSlide12Active)
+                    {
+                        desiredPosition = s12Cockpit.GetActiveCockpitViewPosition();
+                        desiredRotation = Quaternion.Euler(s12Cockpit.GetActiveCockpitViewEuler());
+                        isTransitioning = false; // Directly track scale 2000 aircraft cockpit
+                    }
+                    else if (s11Cockpit != null && s11Cockpit.IsSlide11Active)
+                    {
+                        desiredPosition = s11Cockpit.GetActiveCockpitViewPosition();
+                        desiredRotation = Quaternion.Euler(s11Cockpit.GetActiveCockpitViewEuler());
+                        isTransitioning = false; // Directly track scale 2000 aircraft cockpit
+                    }
+                    else if (s10Cockpit != null && s10Cockpit.IsSlide10Active)
+                    {
+                        desiredPosition = s10Cockpit.GetActiveCockpitViewPosition();
+                        desiredRotation = Quaternion.Euler(s10Cockpit.GetActiveCockpitViewEuler());
+                        isTransitioning = false;
+                    }
+                    else if (s09Cockpit != null && s09Cockpit.IsSlide09Active)
+                    {
+                        desiredPosition = s09Cockpit.GetActiveCockpitViewPosition();
+                        desiredRotation = Quaternion.Euler(s09Cockpit.GetActiveCockpitViewEuler());
+                        isTransitioning = false;
+                    }
+                    else if (s8Cockpit != null && s8Cockpit.IsSlide08Active)
+                    {
+                        desiredPosition = s8Cockpit.GetActiveCockpitViewPosition();
+                        desiredRotation = Quaternion.Euler(s8Cockpit.GetActiveCockpitViewEuler());
+                        isTransitioning = false; // Directly track aircraft cockpit
+                    }
+                    else if (s7Cockpit != null && s7Cockpit.IsSlide07Active)
+                    {
+                        desiredPosition = s7Cockpit.GetActiveCockpitViewPosition();
+                        desiredRotation = Quaternion.Euler(s7Cockpit.GetActiveCockpitViewEuler());
+                        isTransitioning = false; // Directly track aircraft cockpit
+                    }
+                    else if (s6Cockpit != null && s6Cockpit.IsSlide06Active)
+                    {
+                        desiredPosition = s6Cockpit.GetActiveCockpitViewPosition();
+                        desiredRotation = Quaternion.Euler(s6Cockpit.GetActiveCockpitViewEuler());
+                    }
+                    else if (s5Cockpit != null && s5Cockpit.IsSlide05Active)
+                    {
+                        desiredPosition = s5Cockpit.GetActiveCockpitViewPosition();
+                        desiredRotation = Quaternion.Euler(s5Cockpit.GetActiveCockpitViewEuler());
+                    }
+                    else if (s2Cockpit != null && s2Cockpit.IsSlide02Active)
+                    {
+                        desiredPosition = s2Cockpit.GetActiveCockpitViewPosition();
+                        desiredRotation = Quaternion.Euler(s2Cockpit.GetActiveCockpitViewEuler());
+                        isTransitioning = false;
+                    }
+                    else if (s1Cockpit != null && s1Cockpit.IsSlide01Active)
+                    {
+                        desiredPosition = s1Cockpit.GetActiveCockpitViewPosition();
+                        desiredRotation = Quaternion.Euler(s1Cockpit.GetActiveCockpitViewEuler());
+                        isTransitioning = false;
+                    }
+                    else if (aircraftTarget != null)
+                    {
+                        Vector3 flightDir = new Vector3(0f, 0f, -1f);
+                        desiredPosition = aircraftTarget.position + (flightDir * cockpitForwardDistance) + (Vector3.up * cockpitHeightOffset);
+                        desiredRotation = Quaternion.Euler(cockpitDownwardPitch, 180f, 0f);
+                    }
+                    else
+                    {
+                        desiredPosition = new Vector3(-842f, 182f, 1500f);
+                        desiredRotation = Quaternion.Euler(3f, 180f, 0f);
+                    }
+                    break;
+
+                case ATPLCameraView.SideProfile:
+                    var s16Side = FindFirstObjectByType<Slide16_RNAVBasicTController>();
+                    var s15Side = FindFirstObjectByType<Slide15_MissedApproachSegmentsController>();
+                    var s14Side = FindFirstObjectByType<Slide14_TrackReversalsController>();
+                    var s13Side = FindFirstObjectByType<Slide13_MinimaDatumStackerController>();
+                    var s12Side = FindFirstObjectByType<Slide12_FiveApproachSegmentsController>();
+                    var s11Side = FindFirstObjectByType<Slide11_StandardTerminalArrivalController>();
+                    var s10Side = FindFirstObjectByType<Slide10_NavigationAidsFixesTolerancesController>();
+                    var s09Side = FindFirstObjectByType<Slide09_ProcedureDesignCharacteristicsController>();
+                    var s8Side = FindFirstObjectByType<Slide08_ApproachBanController>();
+                    var s7Side = FindFirstObjectByType<Slide07_CirclingApproachesController>();
+                    var s6Side = FindFirstObjectByType<Slide06_PrecisionCategoriesController>();
+                    var s5Side = FindFirstObjectByType<Slide05_ILSGlideslopeController>();
+                    var s4Side = FindFirstObjectByType<Slide04_MinimumSectorAltitudeController>();
+                    var s3Side = FindFirstObjectByType<Slide03_SpeedCategoriesController>();
+                    var s2Side = FindFirstObjectByType<Slide02_StraightInAndMinimaController>();
+                    var s1Side = FindFirstObjectByType<Slide01_ProblemFramingController>();
+
+                    if (s16Side != null && s16Side.IsSlide16Active)
+                    {
+                        Vector3 targetSidePos = s16Side.GetActiveSideViewPosition();
+                        Quaternion targetSideRot = Quaternion.Euler(s16Side.GetActiveSideViewEuler());
+                        if (targetCamera != null && !isTransitioning && Vector3.Distance(targetCamera.transform.position, targetSidePos) > 300f)
+                        {
+                            isTransitioning = true;
+                        }
+                        desiredPosition = targetSidePos;
+                        desiredRotation = targetSideRot;
+                    }
+                    else if (s15Side != null && s15Side.IsSlide15Active)
+                    {
+                        Vector3 targetSidePos = s15Side.GetActiveSideViewPosition();
+                        Quaternion targetSideRot = Quaternion.Euler(s15Side.GetActiveSideViewEuler());
+                        if (targetCamera != null && !isTransitioning && Vector3.Distance(targetCamera.transform.position, targetSidePos) > 300f)
+                        {
+                            isTransitioning = true;
+                        }
+                        desiredPosition = targetSidePos;
+                        desiredRotation = targetSideRot;
+                    }
+                    else if (s14Side != null && s14Side.IsSlide14Active)
+                    {
+                        Vector3 targetSidePos = s14Side.GetActiveSideViewPosition();
+                        Quaternion targetSideRot = Quaternion.Euler(s14Side.GetActiveSideViewEuler());
+                        if (targetCamera != null && !isTransitioning && Vector3.Distance(targetCamera.transform.position, targetSidePos) > 300f)
+                        {
+                            isTransitioning = true;
+                        }
+                        desiredPosition = targetSidePos;
+                        desiredRotation = targetSideRot;
+                    }
+                    else if (s13Side != null && s13Side.IsSlide13Active)
+                    {
+                        desiredPosition = s13Side.GetActiveSideViewPosition();
+                        desiredRotation = Quaternion.Euler(s13Side.GetActiveSideViewEuler());
+                    }
+                    else if (s12Side != null && s12Side.IsSlide12Active)
+                    {
+                        Vector3 targetSidePos = s12Side.GetActiveSideViewPosition();
+                        Quaternion targetSideRot = Quaternion.Euler(s12Side.GetActiveSideViewEuler());
+                        if (targetCamera != null && !isTransitioning && Vector3.Distance(targetCamera.transform.position, targetSidePos) > 300f)
+                        {
+                            isTransitioning = true;
+                        }
+                        desiredPosition = targetSidePos;
+                        desiredRotation = targetSideRot;
+                    }
+                    else if (s11Side != null && s11Side.IsSlide11Active)
+                    {
+                        Vector3 targetSidePos = s11Side.GetActiveSideViewPosition();
+                        Quaternion targetSideRot = Quaternion.Euler(s11Side.GetActiveSideViewEuler());
+                        if (targetCamera != null && !isTransitioning && Vector3.Distance(targetCamera.transform.position, targetSidePos) > 300f)
+                        {
+                            isTransitioning = true;
+                        }
+                        desiredPosition = targetSidePos;
+                        desiredRotation = targetSideRot;
+                    }
+                    else if (s10Side != null && s10Side.IsSlide10Active)
+                    {
+                        desiredPosition = s10Side.GetActiveFixViewPosition();
+                        desiredRotation = Quaternion.Euler(s10Side.GetActiveFixViewEuler());
+                    }
+                    else if (s09Side != null && s09Side.IsSlide09Active)
+                    {
+                        desiredPosition = s09Side.GetActiveSideViewPosition();
+                        desiredRotation = Quaternion.Euler(s09Side.GetActiveSideViewEuler());
+                    }
+                    else if (s8Side != null && s8Side.IsSlide08Active)
+                    {
+                        Vector3 targetSidePos = s8Side.GetActiveSideViewPosition();
+                        Quaternion targetSideRot = Quaternion.Euler(s8Side.GetActiveSideViewEuler());
+                        if (targetCamera != null && !isTransitioning && Vector3.Distance(targetCamera.transform.position, targetSidePos) > 300f)
+                        {
+                            isTransitioning = true;
+                        }
+                        desiredPosition = targetSidePos;
+                        desiredRotation = targetSideRot;
+                    }
+                    else if (s7Side != null && s7Side.IsSlide07Active)
+                    {
+                        Vector3 targetSidePos = s7Side.GetActiveSideViewPosition();
+                        Quaternion targetSideRot = Quaternion.Euler(s7Side.GetActiveSideViewEuler());
+                        if (targetCamera != null && !isTransitioning && Vector3.Distance(targetCamera.transform.position, targetSidePos) > 300f)
+                        {
+                            isTransitioning = true;
+                        }
+                        desiredPosition = targetSidePos;
+                        desiredRotation = targetSideRot;
+                    }
+                    else if (s6Side != null && s6Side.IsSlide06Active)
+                    {
+                        desiredPosition = s6Side.GetActiveSideViewPosition();
+                        desiredRotation = Quaternion.Euler(s6Side.GetActiveSideViewEuler());
+                    }
+                    else if (s5Side != null && s5Side.IsSlide05Active)
+                    {
+                        desiredPosition = s5Side.GetActiveSideViewPosition();
+                        desiredRotation = Quaternion.Euler(s5Side.GetActiveSideViewEuler());
+                    }
+                    else if (s4Side != null && s4Side.IsSlide04Active)
+                    {
+                        desiredPosition = s4Side.GetActiveSideViewPosition();
+                        desiredRotation = Quaternion.Euler(s4Side.GetActiveSideViewEuler());
+                    }
+                    else if (s3Side != null && s3Side.IsSlide03Active)
+                    {
+                        desiredPosition = s3Side.SideViewPosition;
+                        desiredRotation = Quaternion.Euler(s3Side.SideViewEuler);
+                    }
+                    else if (s2Side != null && s2Side.IsSlide02Active)
+                    {
+                        desiredPosition = s2Side.GetActiveSideViewPosition();
+                        desiredRotation = Quaternion.Euler(s2Side.GetActiveSideViewEuler());
+                    }
+                    else if (s1Side != null && s1Side.IsSlide01Active)
+                    {
+                        desiredPosition = s1Side.GetActiveSideViewPosition();
+                        desiredRotation = Quaternion.Euler(s1Side.GetActiveSideViewEuler());
+                    }
+                    else
+                    {
+                        desiredPosition = sideProfileStaticPosition;
+                        desiredRotation = Quaternion.Euler(sideProfileStaticEuler);
+                    }
+
+                    // Pilot Feature: Apply horizontal-only pan offset to side view camera (left/right only)
+                    Vector3 rightDir = desiredRotation * Vector3.right;
+                    rightDir.y = 0f;
+                    if (rightDir.sqrMagnitude > 0.001f)
+                    {
+                        rightDir.Normalize();
+                        desiredPosition += rightDir * sideCamPanOffset;
+                    }
+                    break;
+
+                case ATPLCameraView.TopRadar:
+                    var s16Top = FindFirstObjectByType<Slide16_RNAVBasicTController>();
+                    var s15Top = FindFirstObjectByType<Slide15_MissedApproachSegmentsController>();
+                    var s14Top = FindFirstObjectByType<Slide14_TrackReversalsController>();
+                    var s13Top = FindFirstObjectByType<Slide13_MinimaDatumStackerController>();
+                    var s12Top = FindFirstObjectByType<Slide12_FiveApproachSegmentsController>();
+                    var s11Top = FindFirstObjectByType<Slide11_StandardTerminalArrivalController>();
+                    var s10Top = FindFirstObjectByType<Slide10_NavigationAidsFixesTolerancesController>();
+                    var s09Top = FindFirstObjectByType<Slide09_ProcedureDesignCharacteristicsController>();
+                    var s8Top = FindFirstObjectByType<Slide08_ApproachBanController>();
+                    var s7Top = FindFirstObjectByType<Slide07_CirclingApproachesController>();
+                    var s6Top = FindFirstObjectByType<Slide06_PrecisionCategoriesController>();
+                    var s5Top = FindFirstObjectByType<Slide05_ILSGlideslopeController>();
+                    var s4Top = FindFirstObjectByType<Slide04_MinimumSectorAltitudeController>();
+                    var s3Top = FindFirstObjectByType<Slide03_SpeedCategoriesController>();
+                    var s2Top = FindFirstObjectByType<Slide02_StraightInAndMinimaController>();
+                    var s1Top = FindFirstObjectByType<Slide01_ProblemFramingController>();
+
+                    if (s16Top != null && s16Top.IsSlide16Active)
+                    {
+                        desiredPosition = s16Top.GetActiveTopViewPosition();
+                        desiredRotation = Quaternion.Euler(s16Top.GetActiveTopViewEuler());
+                    }
+                    else if (s15Top != null && s15Top.IsSlide15Active)
+                    {
+                        desiredPosition = s15Top.GetActiveTopViewPosition();
+                        desiredRotation = Quaternion.Euler(s15Top.GetActiveTopViewEuler());
+                    }
+                    else if (s14Top != null && s14Top.IsSlide14Active)
+                    {
+                        desiredPosition = s14Top.GetActiveTopViewPosition();
+                        desiredRotation = Quaternion.Euler(s14Top.GetActiveTopViewEuler());
+                    }
+                    else if (s13Top != null && s13Top.IsSlide13Active)
+                    {
+                        desiredPosition = s13Top.GetActiveTopViewPosition();
+                        desiredRotation = Quaternion.Euler(s13Top.GetActiveTopViewEuler());
+                    }
+                    else if (s12Top != null && s12Top.IsSlide12Active)
+                    {
+                        desiredPosition = s12Top.GetActiveTopViewPosition();
+                        desiredRotation = Quaternion.Euler(s12Top.GetActiveTopViewEuler());
+                    }
+                    else if (s11Top != null && s11Top.IsSlide11Active)
+                    {
+                        desiredPosition = s11Top.GetActiveTopViewPosition();
+                        desiredRotation = Quaternion.Euler(s11Top.GetActiveTopViewEuler());
+                    }
+                    else if (s10Top != null && s10Top.IsSlide10Active)
+                    {
+                        desiredPosition = s10Top.GetActiveTopViewPosition();
+                        desiredRotation = Quaternion.Euler(s10Top.GetActiveTopViewEuler());
+                    }
+                    else if (s09Top != null && s09Top.IsSlide09Active)
+                    {
+                        desiredPosition = s09Top.GetActiveTopViewPosition();
+                        desiredRotation = Quaternion.Euler(s09Top.GetActiveTopViewEuler());
+                    }
+                    else if (s8Top != null && s8Top.IsSlide08Active)
+                    {
+                        desiredPosition = s8Top.GetActiveTopViewPosition();
+                        desiredRotation = Quaternion.Euler(s8Top.GetActiveTopViewEuler());
+                    }
+                    else if (s7Top != null && s7Top.IsSlide07Active)
+                    {
+                        desiredPosition = s7Top.GetActiveTopViewPosition();
+                        desiredRotation = Quaternion.Euler(s7Top.GetActiveTopViewEuler());
+                    }
+                    else if (s6Top != null && s6Top.IsSlide06Active)
+                    {
+                        desiredPosition = s6Top.GetActiveTopViewPosition();
+                        desiredRotation = Quaternion.Euler(s6Top.GetActiveTopViewEuler());
+                    }
+                    else if (s5Top != null && s5Top.IsSlide05Active)
+                    {
+                        desiredPosition = s5Top.GetActiveTopViewPosition();
+                        desiredRotation = Quaternion.Euler(s5Top.GetActiveTopViewEuler());
+                    }
+                    else if (s4Top != null && s4Top.IsSlide04Active)
+                    {
+                        desiredPosition = s4Top.GetActiveTopViewPosition();
+                        desiredRotation = s4Top.GetActiveTopViewRotation();
+                    }
+                    else if (s3Top != null && s3Top.IsSlide03Active)
+                    {
+                        desiredPosition = s3Top.TopViewPosition;
+                        desiredRotation = Quaternion.Euler(s3Top.TopViewEuler);
+                    }
+                    else if (s2Top != null && s2Top.IsSlide02Active)
+                    {
+                        desiredPosition = s2Top.GetActiveTopViewPosition();
+                        desiredRotation = Quaternion.Euler(s2Top.GetActiveTopViewEuler());
+                    }
+                    else if (s1Top != null && s1Top.IsSlide01Active)
+                    {
+                        desiredPosition = s1Top.GetActiveTopViewPosition();
+                        desiredRotation = Quaternion.Euler(s1Top.GetActiveTopViewEuler());
+                    }
+                    else
+                    {
+                        desiredPosition = topRadarPosition;
+                        desiredRotation = topRadarRotation;
+                    }
+                    break;
+
+                case ATPLCameraView.Custom:
+                    // Preserved via MoveToCustomTransform
+                    break;
+
+                case ATPLCameraView.Intro:
+                    // Preserved via SetIntroCameraTransform
+                    break;
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (currentView == ATPLCameraView.Intro)
+            {
+                if (sideCamera != null && sideCamera.gameObject.activeSelf)
+                {
+                    sideCamera.transform.position = desiredPosition;
+                    sideCamera.transform.rotation = desiredRotation;
+                }
+                else if (targetCamera != null)
+                {
+                    targetCamera.transform.position = desiredPosition;
+                    targetCamera.transform.rotation = desiredRotation;
+                }
+                return;
+            }
+
+            if (currentView == ATPLCameraView.Custom)
+            {
+                if (topCamera != null && topCamera.gameObject.activeSelf)
+                {
+                    topCamera.transform.position = desiredPosition;
+                    topCamera.transform.rotation = desiredRotation;
+                }
+                else if (targetCamera != null)
+                {
+                    targetCamera.transform.position = desiredPosition;
+                    targetCamera.transform.rotation = desiredRotation;
+                }
+                return;
+            }
+
+            CalculateViewTransforms();
+
+            // If using separate cameras, update active one
+            if (cockpitCamera != null && currentView == ATPLCameraView.Cockpit)
+            {
+                cockpitCamera.transform.position = desiredPosition;
+                cockpitCamera.transform.rotation = desiredRotation;
+                return;
+            }
+            if (sideCamera != null && currentView == ATPLCameraView.SideProfile)
+            {
+                if (isTransitioning)
+                {
+                    sideCamera.transform.position = Vector3.Lerp(sideCamera.transform.position, desiredPosition, Time.deltaTime * transitionSpeed);
+                    sideCamera.transform.rotation = Quaternion.Slerp(sideCamera.transform.rotation, desiredRotation, Time.deltaTime * transitionSpeed);
+
+                    if (Vector3.Distance(sideCamera.transform.position, desiredPosition) < 0.2f &&
+                        Quaternion.Angle(sideCamera.transform.rotation, desiredRotation) < 0.5f)
+                    {
+                        sideCamera.transform.position = desiredPosition;
+                        sideCamera.transform.rotation = desiredRotation;
+                        isTransitioning = false;
+                    }
+                }
+                else
+                {
+                    sideCamera.transform.position = desiredPosition;
+                    sideCamera.transform.rotation = desiredRotation;
+                }
+                return;
+            }
+            if (topCamera != null && currentView == ATPLCameraView.TopRadar)
+            {
+                if (isTransitioning)
+                {
+                    topCamera.transform.position = Vector3.Lerp(topCamera.transform.position, desiredPosition, Time.deltaTime * transitionSpeed);
+                    topCamera.transform.rotation = Quaternion.Slerp(topCamera.transform.rotation, desiredRotation, Time.deltaTime * transitionSpeed);
+
+                    if (Vector3.Distance(topCamera.transform.position, desiredPosition) < 0.2f &&
+                        Quaternion.Angle(topCamera.transform.rotation, desiredRotation) < 0.5f)
+                    {
+                        topCamera.transform.position = desiredPosition;
+                        topCamera.transform.rotation = desiredRotation;
+                        isTransitioning = false;
+                    }
+                }
+                else
+                {
+                    topCamera.transform.position = desiredPosition;
+                    topCamera.transform.rotation = desiredRotation;
+                }
+                return;
+            }
+
+            // Single Main Camera lerp
+            if (targetCamera == null) return;
+
+            if (isTransitioning)
+            {
+                targetCamera.transform.position = Vector3.Lerp(targetCamera.transform.position, desiredPosition, Time.deltaTime * transitionSpeed);
+                targetCamera.transform.rotation = Quaternion.Slerp(targetCamera.transform.rotation, desiredRotation, Time.deltaTime * transitionSpeed);
+
+                if (Vector3.Distance(targetCamera.transform.position, desiredPosition) < 0.2f &&
+                    Quaternion.Angle(targetCamera.transform.rotation, desiredRotation) < 0.5f)
+                {
+                    targetCamera.transform.position = desiredPosition;
+                    targetCamera.transform.rotation = desiredRotation;
+                    isTransitioning = false;
+                }
+            }
+            else
+            {
+                targetCamera.transform.position = desiredPosition;
+                targetCamera.transform.rotation = desiredRotation;
+            }
+        }
+    }
+}
